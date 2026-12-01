@@ -418,13 +418,15 @@ async function loadDash(){const pg=MAIN();paintDash(pg);
 // ---- admin approvals (UI check is cosmetic; the database policies decide)
 const A={rows:null,q:'',f:'all',err:'',loading:false,tab:'accounts',quotes:null,qerr:'',qloading:false,qq:'',qf:'all',qSel:'',qTab:'',qCancel:''};
 const isStaff=r=>/@redappledistro\.com$/i.test(r.email||'')||ADMINS.includes(r.email),shopRows=()=>(A.rows||[]).filter(r=>!isStaff(r));
+let _no=null,_noK='';
+function acctNo(r){const ids=shopRows().slice().sort((x,y)=>String(x.created_at||'').localeCompare(String(y.created_at||''))||String(x.id).localeCompare(String(y.id))).map(x=>x.id),k=ids.join('|');if(_noK!==k){_noK=k;_no=new Map(ids.map((id,i)=>[id,i+1]))}return 'RA-A'+String(1000+(_no.get(r.id)||0))}
 function admRows(){const q=A.q.toLowerCase();return shopRows().filter(r=>(A.f==='all'||r.status===A.f)&&(!q||[r.shop,r.name,r.email,r.phone,r.whatsapp,r.address,r.state,r.payment_pref,r.requirements].join(' ').toLowerCase().includes(q)))}
 const AB_RE=/\s*\[Added by agent ([^\]]+)\]\s*$/i;
 const admBy=r=>{const m=AB_RE.exec(String(r.requirements||'')),e=m?m[1].trim():'',nm=e.includes('@')?e.split('@')[0].replace(/^./,c=>c.toUpperCase()):e;return{by:nm,em:e.includes('@')?e:'',req:String(r.requirements||'').replace(AB_RE,'').trim()}};
 function admBody(){if(A.loading&&!A.rows)return '<p class="rq-empty">Loading accounts...</p>';if(A.err)return '<p class="rq-empty">'+esc(A.err)+'</p>';const rows=admRows();
  if(!rows.length)return '<p class="rq-empty">No accounts match.</p>';
- return '<div class="adm-wrap"><table class="adm-tbl adm-acc"><thead><tr><th>Shop</th><th>Owner</th><th>Email</th><th>Phone / WhatsApp</th><th>State</th><th>Address</th><th>Looking for</th><th>Added by</th><th>Joined</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>'
- +rows.map(r=>{const ok=r.status==='approved',wa=waLink(r.whatsapp),x=admBy(r);return '<tr data-row="'+esc(r.id)+'"><td data-l="Shop"><b>'+esc(r.shop||'-')+'</b></td><td data-l="Owner">'+esc(r.name||'-')+'</td>'
+ return '<div class="adm-wrap"><table class="adm-tbl adm-acc"><thead><tr><th>Account #</th><th>Shop</th><th>Owner</th><th>Email</th><th>Phone / WhatsApp</th><th>State</th><th>Address</th><th>Looking for</th><th>Added by</th><th>Joined</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>'
+ +rows.map(r=>{const ok=r.status==='approved',wa=waLink(r.whatsapp),x=admBy(r);return '<tr data-row="'+esc(r.id)+'"><td data-l="Account #" class="adm-no">'+acctNo(r)+'</td><td data-l="Shop"><b>'+esc(r.shop||'-')+'</b></td><td data-l="Owner">'+esc(r.name||'-')+'</td>'
   +'<td data-l="Email" class="adm-em"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td>'
   +'<td data-l="Phone / WhatsApp" class="adm-ph">'+(r.phone?'<a class="adm-ct" href="tel:+1'+us10(r.phone)+'" title="Phone">'+ibIc('phone')+esc(r.phone)+'</a>':'')+(wa?'<a class="adm-ct" href="'+esc(wa)+'" target="_blank" rel="noopener" title="WhatsApp">'+ibIc('wa')+esc(r.whatsapp)+'</a>':'')+(!r.phone&&!wa?'-':'')+'</td>'
   +'<td data-l="State"'+(r.payment_pref?' title="Pays by '+esc(String(r.payment_pref).toLowerCase())+'"':'')+'>'+esc(r.state||'-')+'</td><td data-l="Address" class="adm-ad">'+esc(r.address||'-')+'</td>'

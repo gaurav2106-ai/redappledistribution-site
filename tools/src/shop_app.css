@@ -834,3 +834,11 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 [data-page=admin] .ac-form{max-width:none;padding:20px}
 [data-page=admin] .ac-form .rq-f:has([name=requirements]){grid-column:1/-1}
 @media(min-width:900px){[data-page=admin] .ac-form{grid-template-columns:repeat(3,minmax(0,1fr))}[data-page=admin] .ac-form .ac-wide{grid-column:span 2}}
+
+/* account number column */
+[data-page=admin] .adm-acc td.adm-no{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.03em;font-weight:500}
+[data-page=admin] .adm-acc th,[data-page=admin] .adm-acc td{padding-left:7px;padding-right:7px}
+[data-page=admin] .adm-acc td.adm-ad{min-width:140px;max-width:170px}
+[data-page=admin] .adm-acc td[data-l=Shop]{min-width:120px}
+[data-page=admin] .adm-acc .adm-req{max-width:120px;min-width:90px}
+[data-page=admin] .adm-acc td[data-l=Email]{max-width:200px;overflow-wrap:anywhere}

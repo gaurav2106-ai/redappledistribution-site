@@ -798,3 +798,6 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 
 /* quotes toolbar: fields and buttons share one baseline */
 [data-page=admin] .adm-qbar .rq-f{margin-bottom:0}
+/* order confirmation tab */
+.qd-sent{color:var(--on-b);border:1px solid var(--line-b);border-radius:12px;padding:10px 14px}
+.qd .qd-btns .rq-btn svg.bi{margin-right:8px}

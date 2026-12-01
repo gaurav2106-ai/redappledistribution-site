@@ -821,3 +821,16 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .adm-acc td.adm-ad{min-width:190px}
 .adm-acc .adm-req{max-width:170px}
 .adm-acc th,.adm-acc td{padding-left:9px;padding-right:9px}.adm-acc td.adm-ad{min-width:165px;max-width:200px}.adm-acc td[data-l=Shop]{min-width:135px}.adm-acc .adm-req{max-width:140px;min-width:100px}
+
+/* admin: one size scale for every tab (14px text and controls, 13px labels, 12px column heads) */
+[data-page=admin] .rq-f>label,[data-page=admin] .rq-lab{font-size:13px;font-weight:500;letter-spacing:.02em;opacity:.92}
+[data-page=admin] .rq-in,[data-page=admin] .rq-sel,[data-page=admin] .rq-ta,[data-page=admin] .adm-nq .nq-s{font-size:14px;line-height:1.4}
+[data-page=admin] .rq-in,[data-page=admin] .rq-sel,[data-page=admin] .adm-nq .nq-s{min-height:44px}
+[data-page=admin] .rq-note,[data-page=admin] .rq-empty,[data-page=admin] .adm-sub,[data-page=admin] .aa-count,[data-page=admin] .aa-mock,[data-page=admin] .qd-note,[data-page=admin] .qd-sub,[data-page=admin] .nq-who span,[data-page=admin] .nq-sum p,[data-page=admin] .nq-rev p,[data-page=admin] .nq-det li span,[data-page=admin] .adm-acc td.adm-ad,[data-page=admin] .adm-acc .adm-sub{font-size:14px;line-height:1.5}
+[data-page=admin] .rq-empty{color:var(--on-b-mute);max-width:60ch}
+[data-page=admin] .rq-btn,[data-page=admin] .rq-btn.aa-sm,[data-page=admin] .adm-tab{font-size:14px;min-height:44px;padding:0 22px}
+[data-page=admin] .adm-tab{min-height:40px;padding:0 20px}
+[data-page=admin] .adm-qt .adm-act .rq-btn{min-height:36px;font-size:14px;padding:0 14px}
+[data-page=admin] .ac-form{max-width:none;padding:20px}
+[data-page=admin] .ac-form .rq-f:has([name=requirements]){grid-column:1/-1}
+@media(min-width:900px){[data-page=admin] .ac-form{grid-template-columns:repeat(3,minmax(0,1fr))}[data-page=admin] .ac-form .ac-wide{grid-column:span 2}}

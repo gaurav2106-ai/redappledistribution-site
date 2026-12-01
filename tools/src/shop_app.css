@@ -801,3 +801,17 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 /* order confirmation tab */
 .qd-sent{color:var(--on-b);border:1px solid var(--line-b);border-radius:12px;padding:10px 14px}
 .qd .qd-btns .rq-btn svg.bi{margin-right:8px}
+
+/* accounts table v2 */
+.adm-acc .adm-ct{display:flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;line-height:1.7}
+.adm-acc .adm-ct:hover{text-decoration:underline}
+.adm-acc .adm-ct svg.bi{width:15px;height:15px;flex:none;opacity:.85}
+.adm-acc .adm-by,.adm-acc .adm-dt{white-space:nowrap}
+.adm-acc .adm-st{display:inline-flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
+.adm-acc .adm-st svg.bi{width:16px;height:16px;flex:none}
+.adm-acc .adm-st.is-ok{color:#8fe3ae}
+.adm-acc .adm-st.is-wait{color:var(--on-b-mute);font-weight:400}
+.adm-acc td.adm-act{width:1%}
+.adm-acc td.adm-act .ib{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+.adm-acc td.adm-act .ib svg.bi{width:16px;height:16px}
+.adm-acc td[data-l=Owner]{white-space:nowrap}

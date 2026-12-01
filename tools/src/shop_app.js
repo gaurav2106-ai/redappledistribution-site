@@ -415,7 +415,8 @@ async function loadDash(){const pg=MAIN();paintDash(pg);
 
 // ---- admin approvals (UI check is cosmetic; the database policies decide)
 const A={rows:null,q:'',f:'all',err:'',loading:false,tab:'accounts',quotes:null,qerr:'',qloading:false,qq:'',qf:'all',qSel:'',qTab:'',qCancel:''};
-function admRows(){const q=A.q.toLowerCase();return (A.rows||[]).filter(r=>(A.f==='all'||r.status===A.f)&&(!q||[r.shop,r.name,r.email,r.phone,r.whatsapp,r.address,r.state,r.payment_pref,r.requirements].join(' ').toLowerCase().includes(q)))}
+const isStaff=r=>/@redappledistro\.com$/i.test(r.email||'')||ADMINS.includes(r.email),shopRows=()=>(A.rows||[]).filter(r=>!isStaff(r));
+function admRows(){const q=A.q.toLowerCase();return shopRows().filter(r=>(A.f==='all'||r.status===A.f)&&(!q||[r.shop,r.name,r.email,r.phone,r.whatsapp,r.address,r.state,r.payment_pref,r.requirements].join(' ').toLowerCase().includes(q)))}
 function admBody(){if(A.loading&&!A.rows)return '<p class="rq-empty">Loading accounts...</p>';if(A.err)return '<p class="rq-empty">'+esc(A.err)+'</p>';const rows=admRows();
  if(!rows.length)return '<p class="rq-empty">No accounts match.</p>';
  return '<div class="adm-wrap"><table class="adm-tbl adm-acc"><thead><tr><th>Shop</th><th>Email</th><th>Phone / WhatsApp</th><th>State</th><th>Looking for</th><th>Joined</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>'
@@ -425,7 +426,7 @@ function admBody(){if(A.loading&&!A.rows)return '<p class="rq-empty">Loading acc
   +'<td data-l="State">'+esc(r.state||'-')+(r.address?'<span class="adm-sub">'+esc(r.address)+'</span>':'')+(r.payment_pref?'<span class="adm-sub">Pays by '+esc(String(r.payment_pref).toLowerCase())+'</span>':'')+'</td>'
   +'<td data-l="Looking for" class="adm-req">'+esc(r.requirements||'-')+'</td><td data-l="Joined" class="adm-dt">'+esc(fdate(r.created_at))+'</td><td data-l="Status"><span class="aa-badge sm '+(ok?'is-ok':'is-wait')+'"><i aria-hidden="true"></i>'+(ok?'Approved':'Pending')+'</span></td>'
   +'<td class="adm-act"><button type="button" class="rq-btn aa-sm'+(ok?' ghost':'')+'" data-aa="adm-set" data-id="'+esc(r.id)+'" data-to="'+(ok?'pending':'approved')+'">'+(ok?'Revoke':'Approve')+'</button></td></tr>'}).join('')+'</tbody></table></div>'}
-function admCount(){const r=A.rows||[];return r.length+' accounts, '+r.filter(x=>x.status!=='approved').length+' pending, showing '+admRows().length}
+function admCount(){const r=shopRows();return r.length+' accounts, '+r.filter(x=>x.status!=='approved').length+' pending, showing '+admRows().length}
 function admPaintBody(pg){$$('[data-adm-body]',pg).forEach(e=>{e.innerHTML=admBody()});$$('[data-adm-count]',pg).forEach(e=>{e.textContent=A.rows?admCount():''})}
 const ADMTAB=s=>'<div class="adm-tabs" role="tablist" aria-label="Admin sections">'+(canAcct()?'<button type="button" role="tab" class="adm-tab'+(A.tab==='accounts'?' on':'')+'" aria-selected="'+(A.tab==='accounts')+'" data-aa="adm-tab" data-tab="accounts">Accounts</button>':'')+'<button type="button" role="tab" class="adm-tab'+(A.tab==='quotes'?' on':'')+'" aria-selected="'+(A.tab==='quotes')+'" data-aa="adm-tab" data-tab="quotes">Quotes</button><button type="button" role="tab" class="adm-tab'+(A.tab==='newquote'?' on':'')+'" aria-selected="'+(A.tab==='newquote')+'" data-aa="adm-tab" data-tab="newquote">New quote</button><button type="button" role="tab" class="adm-tab'+(A.tab==='addacct'?' on':'')+'" aria-selected="'+(A.tab==='addacct')+'" data-aa="adm-tab" data-tab="addacct">Add account</button></div>';
 function paintAdmin(pg){setH1(pg,'Retailer accounts');if(A.qSel&&(!SESS||A.tab!=='quotes')){A.qSel='';qDrawerPaint()}

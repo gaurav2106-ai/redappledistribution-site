@@ -815,3 +815,9 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .adm-acc td.adm-act .ib{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
 .adm-acc td.adm-act .ib svg.bi{width:16px;height:16px}
 .adm-acc td[data-l=Owner]{white-space:nowrap}
+.adm-acc td.adm-ad{min-width:170px;max-width:240px;font-size:13px;color:var(--on-b-mute);line-height:1.4}
+.adm-acc td[data-l=State]{white-space:nowrap}
+.adm-acc td[data-l=Shop]{min-width:150px}
+.adm-acc td.adm-ad{min-width:190px}
+.adm-acc .adm-req{max-width:170px}
+.adm-acc th,.adm-acc td{padding-left:9px;padding-right:9px}.adm-acc td.adm-ad{min-width:165px;max-width:200px}.adm-acc td[data-l=Shop]{min-width:135px}.adm-acc .adm-req{max-width:140px;min-width:100px}

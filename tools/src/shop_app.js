@@ -420,7 +420,7 @@ const A={rows:null,q:'',f:'all',err:'',loading:false,tab:'accounts',quotes:null,
 const isStaff=r=>/@redappledistro\.com$/i.test(r.email||'')||ADMINS.includes(r.email),shopRows=()=>(A.rows||[]).filter(r=>!isStaff(r));
 function admRows(){const q=A.q.toLowerCase();return shopRows().filter(r=>(A.f==='all'||r.status===A.f)&&(!q||[r.shop,r.name,r.email,r.phone,r.whatsapp,r.address,r.state,r.payment_pref,r.requirements].join(' ').toLowerCase().includes(q)))}
 const AB_RE=/\s*\[Added by agent ([^\]]+)\]\s*$/i;
-const admBy=r=>{const m=AB_RE.exec(String(r.requirements||''));return{by:m?m[1].trim():'',req:String(r.requirements||'').replace(AB_RE,'').trim()}};
+const admBy=r=>{const m=AB_RE.exec(String(r.requirements||'')),e=m?m[1].trim():'',nm=e.includes('@')?e.split('@')[0].replace(/^./,c=>c.toUpperCase()):e;return{by:nm,em:e.includes('@')?e:'',req:String(r.requirements||'').replace(AB_RE,'').trim()}};
 function admBody(){if(A.loading&&!A.rows)return '<p class="rq-empty">Loading accounts...</p>';if(A.err)return '<p class="rq-empty">'+esc(A.err)+'</p>';const rows=admRows();
  if(!rows.length)return '<p class="rq-empty">No accounts match.</p>';
  return '<div class="adm-wrap"><table class="adm-tbl adm-acc"><thead><tr><th>Shop</th><th>Owner</th><th>Email</th><th>Phone / WhatsApp</th><th>State</th><th>Looking for</th><th>Added by</th><th>Joined</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>'
@@ -428,7 +428,7 @@ function admBody(){if(A.loading&&!A.rows)return '<p class="rq-empty">Loading acc
   +'<td data-l="Email" class="adm-em"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td>'
   +'<td data-l="Phone / WhatsApp" class="adm-ph">'+(r.phone?'<a class="adm-ct" href="tel:+1'+us10(r.phone)+'" title="Phone">'+ibIc('phone')+esc(r.phone)+'</a>':'')+(wa?'<a class="adm-ct" href="'+esc(wa)+'" target="_blank" rel="noopener" title="WhatsApp">'+ibIc('wa')+esc(r.whatsapp)+'</a>':'')+(!r.phone&&!wa?'-':'')+'</td>'
   +'<td data-l="State">'+esc(r.state||'-')+(r.address?'<span class="adm-sub">'+esc(r.address)+'</span>':'')+(r.payment_pref?'<span class="adm-sub">Pays by '+esc(String(r.payment_pref).toLowerCase())+'</span>':'')+'</td>'
-  +'<td data-l="Looking for" class="adm-req">'+esc(x.req||'-')+'</td><td data-l="Added by" class="adm-by">'+esc(x.by||'Website')+'</td><td data-l="Joined" class="adm-dt">'+esc(fdate(r.created_at))+'</td>'
+  +'<td data-l="Looking for" class="adm-req">'+esc(x.req||'-')+'</td><td data-l="Added by" class="adm-by"'+(x.em?' title="'+esc(x.em)+'"':'')+'>'+esc(x.by||'Website')+'</td><td data-l="Joined" class="adm-dt">'+esc(fdate(r.created_at))+'</td>'
   +'<td data-l="Status"><span class="adm-st '+(ok?'is-ok':'is-wait')+'">'+ibIc(ok?'check':'clock')+(ok?'Approved':'Pending')+'</span></td>'
   +'<td class="adm-act">'+(ok?ib('ban','Revoke access','data-aa="adm-set" data-id="'+esc(r.id)+'" data-to="pending"',{label:'Revoke access for '+(r.shop||r.email)}):ib('check','Approve account','data-aa="adm-set" data-id="'+esc(r.id)+'" data-to="approved"',{pri:1,label:'Approve '+(r.shop||r.email)}))+'</td></tr>'}).join('')+'</tbody></table></div>'}
 function admCount(){const r=shopRows();return r.length+' accounts, '+r.filter(x=>x.status!=='approved').length+' pending, showing '+admRows().length}

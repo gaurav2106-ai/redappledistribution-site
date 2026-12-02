@@ -16,7 +16,7 @@ const json = (o: unknown, status: number, origin: string) => new Response(JSON.s
 // Branded marketing-style HTML for account emails (welcome). The admin edits the opening text; the rest is fixed Red Apple content.
 const SITE = 'https://redappledistribution.com';
 const CATS = ['Disposable vapes', 'Flower and pre-rolls', 'Hemp products', 'Edibles', 'Kratom', 'Smoke accessories'];
-const BRANDS = ['Geek Bar', 'Fogger', 'Razz', 'Kama', 'Melow Felow', 'Hazy Mary', 'Limitless', '7pure', 'Dozo', 'Delta'];
+const BRANDS = ['Geek Bar', 'Foger', 'Razz', 'Kama', 'Melow Felow', 'Hazy Mary', 'Limitless', '7pure', 'Dozo', 'Delta'];
 const WHY: string[][] = [
   ['A happy, growing customer base.', 'Stores in your area are already ordering from us and coming back to restock.'],
   ['100% genuine product only.', 'We do not ship or deal in dupes, duplicates or lookalikes, so you can stock with confidence.'],

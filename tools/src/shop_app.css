@@ -947,3 +947,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 @media(hover:hover) and (pointer:fine){.nq-res .nq-pick:hover{background:rgba(255,240,220,.08)}}
 
 .nq-shiprow{display:flex;justify-content:flex-end;margin-top:14px}.nq-shiprow .rq-f{width:min(100%,320px)}
+
+[data-page=admin] .adm-acc td[data-l=Status]{text-align:left}[data-page=admin] .adm-acc .adm-st{display:block;gap:0}

@@ -867,3 +867,22 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 [data-page=admin] .adm-acc td[data-l=Phone\ \/\ WhatsApp]{min-width:150px}
 @media(max-width:860px){[data-page=admin] .adm-acc td[data-l=Email]{width:100%;min-width:0;max-width:none}}
 [data-page=admin] .adm-acc td.adm-em{white-space:normal}
+
+/* looking-for: normal column, same width as its neighbours, 4 lines max, smaller text, click to expand */
+[data-page=admin] .adm-acc td.adm-req{width:170px;min-width:170px;max-width:170px;white-space:normal}
+[data-page=admin] .adm-acc td.adm-req .adm-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;cursor:pointer;font-size:12.5px;line-height:1.45;color:var(--on-b-mute);overflow-wrap:anywhere}
+[data-page=admin] .adm-acc td.adm-req .adm-note.open{display:block;-webkit-line-clamp:unset;line-clamp:unset;color:var(--on-b)}
+[data-page=admin] .adm-acc th:nth-child(4),[data-page=admin] .adm-acc td[data-l=Email]{width:190px;min-width:190px;max-width:190px}
+@media(max-width:860px){[data-page=admin] .adm-acc td.adm-req{width:100%;min-width:0;max-width:none}}
+/* fit all columns in the 1188px admin width */
+[data-page=admin] .adm-acc th,[data-page=admin] .adm-acc td{padding-left:6px;padding-right:6px}
+[data-page=admin] .adm-acc td[data-l=Owner]{white-space:normal;min-width:80px;max-width:110px}
+[data-page=admin] .adm-acc td[data-l=Shop]{min-width:105px;max-width:140px}
+[data-page=admin] .adm-acc th:nth-child(4),[data-page=admin] .adm-acc td[data-l=Email]{width:170px;min-width:170px;max-width:170px;font-size:13px}
+[data-page=admin] .adm-acc td.adm-req{width:150px;min-width:150px;max-width:150px}
+[data-page=admin] .adm-acc td.adm-ad{min-width:110px;max-width:140px}
+[data-page=admin] .adm-acc td[data-l=Phone\ \/\ WhatsApp]{min-width:135px;font-size:13px}
+@media(max-width:860px){[data-page=admin] .adm-acc td[data-l=Owner],[data-page=admin] .adm-acc td[data-l=Shop],[data-page=admin] .adm-acc td.adm-ad{max-width:none}[data-page=admin] .adm-acc td[data-l=Email],[data-page=admin] .adm-acc td.adm-req{width:100%;min-width:0;max-width:none}}
+[data-page=admin] .adm-acc td.adm-req{vertical-align:middle;padding-top:10px}
+[data-page=admin] .adm-acc td[data-l=Shop]{max-width:170px}
+@media(max-width:860px){[data-page=admin] .adm-acc td.adm-req{padding-top:4px}}

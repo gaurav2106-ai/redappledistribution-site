@@ -427,7 +427,7 @@ function admBody(){if(A.loading&&!A.rows)return '<p class="rq-empty">Loading acc
  if(!rows.length)return '<p class="rq-empty">No accounts match.</p>';
  return '<div class="adm-wrap"><table class="adm-tbl adm-acc"><thead><tr><th>Account #</th><th>Shop</th><th>Owner</th><th>Email</th><th>Phone / WhatsApp</th><th>State</th><th>Address</th><th>Looking for</th><th>Added by</th><th>Joined</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>'
  +rows.map(r=>{const ok=r.status==='approved',wa=waLink(r.whatsapp),x=admBy(r);return '<tr data-row="'+esc(r.id)+'"><td data-l="Account #" class="adm-no">'+acctNo(r)+'</td><td data-l="Shop"><b>'+esc(r.shop||'-')+'</b></td><td data-l="Owner">'+esc(r.name||'-')+'</td>'
-  +'<td data-l="Email" class="adm-em"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td>'
+  +'<td data-l="Email" class="adm-em"><a class="adm-eml" data-eml="'+esc(r.email)+'" href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td>'
   +'<td data-l="Phone / WhatsApp" class="adm-ph">'+(r.phone?'<a class="adm-ct" href="tel:+1'+us10(r.phone)+'" title="Phone">'+ibIc('phone')+esc(r.phone)+'</a>':'')+(wa?'<a class="adm-ct" href="'+esc(wa)+'" target="_blank" rel="noopener" title="WhatsApp">'+ibIc('wa')+esc(r.whatsapp)+'</a>':'')+(!r.phone&&!wa?'-':'')+'</td>'
   +'<td data-l="State"'+(r.payment_pref?' title="Pays by '+esc(String(r.payment_pref).toLowerCase())+'"':'')+'>'+esc(r.state||'-')+'</td><td data-l="Address" class="adm-ad">'+esc(r.address||'-')+'</td>'
   +'<td data-l="Looking for" class="adm-req">'+(x.req?'<div class="adm-note" role="button" tabindex="0" data-aa="adm-note" title="Click to expand or collapse">'+esc(x.req)+'</div>':'-')+'</td><td data-l="Added by" class="adm-by"'+(x.em?' title="'+esc(x.em)+'"':'')+'>'+esc(x.by||'Website')+'</td><td data-l="Joined" class="adm-dt">'+esc(fdate(r.created_at))+'</td>'
@@ -525,6 +525,16 @@ document.addEventListener('keydown',e=>{if(!A.qSel)return;const root=document.ge
  document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){if(cur)hide();return}if(el!==cur&&matchMedia('(hover:hover)').matches)show(el)});
  document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&el.matches(':focus-visible'))show(el)});
  ['focusout','click','scroll','keydown'].forEach(n=>document.addEventListener(n,hide,true))})();
+(function(){let pop=null,tmr=null,cur=null;
+ const hide=()=>{clearTimeout(tmr);if(pop)pop.classList.remove('on');cur=null},sched=()=>{clearTimeout(tmr);tmr=setTimeout(hide,220)};
+ const mk=()=>{if(!pop){pop=document.createElement('div');pop.id='eml-pop';pop.innerHTML='<span class="eml-t"></span><button type="button" class="eml-cp">'+ibIc('copy')+'<span>Copy</span></button>';document.body.appendChild(pop);
+  pop.addEventListener('mouseenter',()=>clearTimeout(tmr));pop.addEventListener('mouseleave',sched);
+  pop.querySelector('.eml-cp').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget,l=b.querySelector('span');copyText(pop.querySelector('.eml-t').textContent).then(ok=>{l.textContent=ok?'Copied':'Select and copy';setTimeout(()=>{l.textContent='Copy'},1500)})})}return pop};
+ const show=el=>{clearTimeout(tmr);const p=mk();p.querySelector('.eml-t').textContent=el.getAttribute('data-eml');p.querySelector('.eml-cp span').textContent='Copy';p.classList.remove('on');cur=el;const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  const x=Math.max(8,Math.min(r.left-8,innerWidth-w-8));let y=r.bottom+2;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-2);p.style.left=x+'px';p.style.top=y+'px';requestAnimationFrame(()=>p.classList.add('on'))};
+ document.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const el=e.target.closest&&e.target.closest('[data-eml]');if(el){if(el!==cur)show(el);else clearTimeout(tmr)}else if(cur&&!(e.target.closest&&e.target.closest('#eml-pop')))sched()});
+ document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-eml]');if(el&&el.matches(':focus-visible'))show(el)});
+ document.addEventListener('scroll',hide,true);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})})();
 function admPaintQ(pg,panel){$$('[data-adm-qbody]',pg).forEach(e=>{e.innerHTML=qBody()});$$('[data-adm-qcount]',pg).forEach(e=>{if(!A.quotes){e.innerHTML='';return}const r=qRows(),n=qFiltered().length;
   e.innerHTML='<div class="qx"><div><b>'+r.length+'</b><span>Total quotes</span></div><div><b>'+r.filter(x=>!x.confirmed&&!x.cancelled).length+'</b><span>Not confirmed</span></div><div><b>'+r.filter(x=>x.guest).length+'</b><span>From guests</span></div></div>'+(n!==r.length?'<p class="qx-f">Showing '+n+' of '+r.length+'</p>':'')});
  if(panel)qDrawerPaint()}

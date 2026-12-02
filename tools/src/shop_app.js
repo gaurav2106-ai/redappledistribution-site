@@ -657,7 +657,7 @@ function nqWho(){if(A.loading&&!A.rows)return '<p class="rq-note">Loading retail
  return '<div class="nq-who"><b>'+esc(r.shop||r.email)+'</b><span>'+esc([r.name,r.state].filter(Boolean).join(' | '))+'</span><span>'+esc(r.email)+(r.phone?' | '+esc(fmtUS(r.phone)):'')+'</span></div>'}
 function nqRes(){const q=NQ.sq.trim();if(q.length<2)return '<p class="rq-note">Type 2 or more letters.</p>';const l=list('all',q).slice(0,8);
  if(!l.length)return '<p class="rq-note">No match in the catalogue.</p>';
- return '<ul class="nq-res">'+l.map(p=>'<li><span><b>'+esc(altOf(p))+'</b><em>'+esc(p.c)+'</em></span></li>').join('')+'</ul>'}
+ return '<ul class="nq-res">'+l.map(p=>'<li><button type="button" class="nq-pick" data-nq="pickp" data-id="'+esc(p.id)+'" aria-label="Use '+esc(altOf(p))+' in the item form"><span><b>'+esc(altOf(p))+'</b><em>'+esc(p.c)+'</em></span></button></li>').join('')+'</ul>'}
 function nqRow(l,i){const p=null,nm=esc((l.brand?l.brand+' ':'')+l.name),units=NQUN,fl=[],bad=NQ.bad[l.k]||{};
  const vr=fl.length?'<select class="rq-sel nq-s" data-nq-line="variant" data-k="'+l.k+'" aria-label="Flavor for '+nm+'">'+opt('',!l.variant,'Any / assorted')+fl.map(f=>opt(f,f===l.variant,f)).join('')+'</select>'
   :'<input class="rq-in nq-s" data-nq-line="variant" data-k="'+l.k+'" maxlength="80" value="'+esc(l.variant)+'" placeholder="Size / flavor" aria-label="Size or flavor for '+nm+'">';
@@ -744,6 +744,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  else if(k==='copy'){copyText(NQ.done.text).then(ok=>toast(ok?'Quote text copied':'Could not copy. Select the text manually.'))}
  else if(k==='toquotes'){NQ.done=null;A.tab='quotes';paintAdmin(pg)}
  else if(k==='new'){NQ.done=null;nqPaintAll(pg)}
+ else if(k==='pickp'){const p=byId(+a.dataset.id),f=document.querySelector('form[data-nq-form]');if(p&&f){const set=(n,v)=>{const e=f.elements[n];if(e)e.value=v};set('name',strip(p));set('brand',bd(p)||'');const cs=f.elements.category;if(cs){const lab=String(p.c||'').trim().toLowerCase(),o=[].find.call(cs.options,x=>x.value.toLowerCase()===lab||x.value.toLowerCase()===lab.replace(/s$/,'')||lab.indexOf(x.value.toLowerCase())===0);if(o)cs.value=o.value}const er=f.querySelector('[data-nq-ferr]');if(er)er.textContent='';f.scrollIntoView({block:'center',behavior:'smooth'});const nx=f.elements.variant;if(nx)nx.focus({preventScroll:true})}}
  else if(k==='qedit'){A.qSel=a.dataset.id;A.qTab='';A.qCancel='';qeInit(a.dataset.id);admPaintQ(pg);qDrawerPaint()}
  else if(k==='qe-add'&&A.qEdit){A.qEdit.items.push({k:nqKey(),src:null,name:'',flavor:'',qty:'1',unit:'box',price:'',shipping:'',note:''});qDrawerPaint();const bs=document.querySelectorAll('.qe-card');const l=bs[bs.length-1];if(l){l.scrollIntoView({block:'center'});const i=l.querySelector('input');if(i)i.focus({preventScroll:true})}}
  else if(k==='qe-rm'&&A.qEdit){A.qEdit.items=A.qEdit.items.filter(x=>x.k!==a.dataset.k);qDrawerPaint()}

@@ -940,3 +940,8 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qe-lt{margin:6px 0 0;text-align:right;font-size:14px;color:var(--on-b-mute)}.qe-lt b{font-size:16px;color:inherit;font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
 .qe-notes{margin-top:16px}
 @media(max-width:520px){.qe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qe-w2{grid-column:1/-1}}
+
+/* search result is a tap target that fills the item form */
+.nq-res li{padding:0}.nq-res .nq-pick{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 14px;cursor:pointer;border-radius:12px}
+.nq-res .nq-pick:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.nq-res .nq-pick:hover{background:rgba(255,240,220,.08)}}

@@ -84,47 +84,76 @@ function brandedText(body: string) {
     + '\n\nBest regards,\nRed Apple Distribution Sales\n(347) 937-9103 | sales@redappledistro.com\nWholesale only. Sold to licensed retailers, 21+.';
 }
 
-// Branded order confirmation (quotes). Same Red Apple look as the welcome email, kept short: header, the order laid out
-// as a card with the price summary, a Message us button and the footer. The admin's text is rendered, never replaced.
-function orderHtml(body: string, title: string) {
+// Branded order confirmation (quotes): same Red Apple look as the welcome email, laid out like a marketing-tool receipt.
+// Animated banner, order card with product photos and prices, price summary, what happens next (invoice and tracking
+// number by email shortly), a one-line pointer to tracking on the website, Message us. The admin's text is rendered, never replaced.
+type Item = Record<string, unknown>;
+const money = (n: unknown) => '$' + (Math.round(Number(n) * 100) / 100).toFixed(2);
+function orderHtml(body: string, title: string, items: Item[], thumbs: Set<number>) {
   const SUM = /^(Items|Shipping|Order total|Total):\s*(.+)$/i;
   const ref = (title.match(/RA-[A-Z0-9-]+/i) || [''])[0].toUpperCase();
   const blocks = body.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const wrap = (inner: string) => '<tr><td style="padding:0 32px">' + inner + '</td></tr>';
+  const row = (it: Item | null, text: string) => {
+    const t = text.replace(/^- /, ''), i = t.lastIndexOf(': ');
+    const head = i > 0 ? t.slice(0, i) : t, qtyText = i > 0 ? t.slice(i + 2) : '';
+    const name = String((it && (it.display_name || it.product)) || head.replace(/\s*\(.*\)\s*$/, '')).trim();
+    const sub = it ? [it.flavor, it.note].filter((x) => x && String(x).trim()).map(String).join(' | ') : (head.match(/\((.*)\)\s*$/) || ['', ''])[1].replace(/\$[\d.,]+ each,?\s*/g, '').replace(/shipping \$[\d.,]+,?\s*/g, '').replace(/^[,\s]+|[,\s]+$/g, '');
+    const id = it && Number(it.id) > 0 ? Number(it.id) : 0;
+    const img = id && thumbs.has(id)
+      ? '<img src="' + SITE + '/shop/assets/em/' + id + '.jpg" width="72" height="72" alt="" style="display:block;border:1px solid #E3CFB0;border-radius:12px;background:#fff">'
+      : '<div style="width:72px;height:72px;line-height:72px;border-radius:12px;background:#F6EAD6;border:1px solid #E3CFB0;text-align:center;' + SERIF + 'font-size:28px;font-weight:700;color:#790B13">' + esc(name.charAt(0).toUpperCase() || 'R') + '</div>';
+    const price = it && Number(it.agent_price) > 0 ? money(it.agent_price) + ' each' : '';
+    const lt = it && Number(it.line_total) > 0 ? money(it.line_total) : '';
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #F0E3CE"><tr>'
+      + '<td width="88" valign="top" style="padding:14px 0">' + img + '</td>'
+      + '<td valign="top" style="padding:14px 8px 14px 4px;' + F + 'color:#2b0a0d"><div style="font-size:16px;line-height:1.35;font-weight:700">' + esc(name) + '</div>'
+      + (sub ? '<div style="font-size:13px;line-height:1.4;color:#6b4a45;margin-top:2px">' + esc(sub) + '</div>' : '')
+      + '<div style="font-size:14px;margin-top:6px;color:#790B13;font-weight:700">' + esc(qtyText) + (price ? ' <span style="font-weight:400;color:#6b4a45">&nbsp;|&nbsp; ' + esc(price) + '</span>' : '') + '</div></td>'
+      + (lt ? '<td align="right" valign="top" style="padding:14px 0;' + F + 'font-size:16px;font-weight:700;color:#2b0a0d;white-space:nowrap">' + esc(lt) + '</td>' : '') + '</tr></table>';
+  };
   const out = blocks.map((b) => {
     const lines = b.split('\n');
     if (/^order details$/i.test(lines[0])) {
-      const items = lines.slice(1).filter((l) => /^- /.test(l)), rest = lines.slice(1).filter((l) => !/^- /.test(l));
-      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#fff;border:1px solid #E3CFB0;border-radius:14px"><tr><td style="padding:18px 20px">'
-        + kicker('Order details')
-        + (items.length ? items.map((l) => {
-          const t = l.slice(2), i = t.lastIndexOf(': ');
-          const name = i > 0 ? t.slice(0, i) : t, qty = i > 0 ? t.slice(i + 2) : '';
-          return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #F0E3CE"><tr><td style="padding:11px 0;' + F + 'font-size:15px;line-height:1.45;color:#2b0a0d">' + esc(name) + '</td>'
-            + (qty ? '<td align="right" valign="top" style="padding:11px 0 11px 12px;' + F + 'font-size:15px;font-weight:700;color:#790B13;white-space:nowrap">' + esc(qty) + '</td>' : '') + '</tr></table>';
-        }).join('') : '<p style="margin:8px 0 0;font-size:15px">' + lines.slice(1).map(esc).join('<br>') + '</p>')
-        + (items.length && rest.length ? '<p style="margin:10px 0 0;' + F + 'font-size:14px;color:#6b4a45">' + rest.map(esc).join('<br>') + '</p>' : '')
+      const bul = lines.slice(1).filter((l) => /^- /.test(l)), rest = lines.slice(1).filter((l) => !/^- /.test(l));
+      const aligned = items.length === bul.length;
+      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;background:#fff;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:18px 22px 8px">'
+        + kicker('Your order' + (ref ? ' &nbsp;|&nbsp; ' + esc(ref) : ''))
+        + (bul.length ? bul.map((l, k) => row(aligned ? items[k] : null, l)).join('') : '<p style="margin:8px 0 0;font-size:15px">' + lines.slice(1).map(esc).join('<br>') + '</p>')
+        + (bul.length && rest.length ? '<p style="margin:6px 0 10px;' + F + 'font-size:14px;color:#6b4a45">' + rest.map(esc).join('<br>') + '</p>' : '')
         + '</td></tr></table>';
     }
     if (lines.length && lines.every((l) => SUM.test(l))) {
-      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#790B13;border-radius:14px"><tr><td style="padding:16px 22px">'
+      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#790B13;border-radius:16px"><tr><td style="padding:16px 24px">'
         + lines.map((l) => {
           const m = l.match(SUM)!, last = /^(Order total|Total)$/i.test(m[1]);
-          return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:4px 0;' + F + 'font-size:' + (last ? 18 : 15) + 'px;color:#FFF0DC;' + (last ? 'font-weight:700;' : '') + '">' + esc(m[1]) + '</td>'
-            + '<td align="right" style="padding:4px 0;' + F + 'font-size:' + (last ? 20 : 15) + 'px;color:#FFF0DC;' + (last ? 'font-weight:700;' : '') + '">' + esc(m[2]) + '</td></tr></table>';
+          const st = 'padding:' + (last ? '8px 0 2px' : '4px 0') + ';' + F + 'color:#FFF0DC;' + (last ? 'font-weight:700;border-top:1px solid #A33A40;' : '');
+          return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="' + st + 'font-size:' + (last ? 18 : 15) + 'px">' + esc(m[1]) + '</td><td align="right" style="' + st + 'font-size:' + (last ? 22 : 15) + 'px">' + esc(m[2]) + '</td></tr></table>';
         }).join('') + '</td></tr></table>';
     }
     return '<p style="margin:0 0 16px">' + lines.map(esc).join('<br>') + '</p>';
-  }).join('');
+  });
+  // split so "what happens next" sits right after the totals and before the closing text
+  const idx = blocks.findIndex((b) => b.split('\n').every((l) => SUM.test(l)));
+  const cut = idx >= 0 ? idx + 1 : Math.min(2, out.length);
+  const step = (n: string, done: boolean, t1: string, t2: string) => '<tr><td width="46" valign="top" style="padding:0 0 16px"><div style="width:32px;height:32px;line-height:32px;border-radius:50%;background:' + (done ? '#2E7D4F' : '#790B13') + ';color:#FFF0DC;text-align:center;font-weight:700;font-size:15px;' + F + '">' + (done ? '&#10003;' : n) + '</div></td>'
+    + '<td valign="top" style="padding:0 0 16px;' + F + 'font-size:15px;line-height:1.5;color:#2b0a0d"><b>' + t1 + '</b><br><span style="color:#6b4a45">' + t2 + '</span></td></tr>';
+  const next = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;background:#F6EAD6;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:22px 24px 6px">'
+    + kicker('What happens next') + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">'
+    + step('1', true, 'Order confirmed', 'We have your order and our team is on it.')
+    + step('2', false, 'Invoice and tracking number', 'We will email your invoice and tracking number shortly.')
+    + step('3', false, 'On its way', 'Shipped across the US with FedEx or UPS.')
+    + '</table></td></tr></table>';
+  const trackLine = '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d">You can also track your orders any time in your account on our website.</p>'
+    + '<div style="text-align:center;margin:0 0 8px"><a href="' + SITE + '/shop/account/" style="display:inline-block;margin:0 6px 10px;padding:14px 28px;border-radius:999px;background:#790B13;color:#FFF0DC;font-weight:700;font-size:16px;text-decoration:none;' + F + '">Track my order</a>'
+    + '<a href="https://wa.me/15026163671" style="display:inline-block;margin:0 6px 10px;padding:13px 28px;border-radius:999px;border:2px solid #790B13;color:#790B13;font-weight:700;font-size:16px;text-decoration:none;' + F + '">Message us</a></div>';
   return '<!doctype html><html><body style="margin:0;padding:0;background:#EFE2CF">'
-    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(title) + '</div>'
+    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(title) + ' - invoice and tracking number coming shortly.</div>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE2CF"><tr><td align="center" style="padding:24px 10px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#FFF8EC;border-radius:18px;overflow:hidden;border:1px solid #E3CFB0;' + F + 'color:#2b0a0d">'
-    + '<tr><td style="background:#4E070C;padding:22px 32px 6px"><a href="' + SITE + '"><img src="' + SITE + '/shop/assets/email-logo.png" width="170" alt="Red Apple Distribution" style="display:block;border:0;height:auto;max-width:100%"></a></td></tr>'
-    + '<tr><td style="background:#4E070C;padding:14px 32px 30px;border-bottom:6px solid #790B13">'
-    + '<p style="margin:0 0 8px;' + F + 'font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#E9A78F;font-weight:700">Order confirmation' + (ref ? ' &nbsp;|&nbsp; ' + esc(ref) : '') + '</p>'
-    + '<h1 style="margin:0;' + SERIF + 'font-size:32px;line-height:1.15;color:#FFF0DC">Thank you for your order.</h1></td></tr>'
-    + '<tr><td style="padding:30px 32px 6px;' + F + 'font-size:16px;line-height:1.65">' + out + '</td></tr>'
-    + '<tr><td style="padding:0 32px 30px;text-align:center"><a href="https://wa.me/15026163671" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#790B13;color:#FFF0DC;font-weight:700;font-size:16px;text-decoration:none;' + F + '">Message us</a></td></tr>'
+    + '<tr><td style="background:#4E070C;padding:22px 32px 4px"><a href="' + SITE + '"><img src="' + SITE + '/shop/assets/email-logo.png" width="170" alt="Red Apple Distribution" style="display:block;border:0;height:auto;max-width:100%"></a></td></tr>'
+    + '<tr><td style="background:#4E070C;padding:14px 32px 30px;border-bottom:6px solid #790B13"><div style="margin:0"><img src="' + SITE + '/shop/assets/order-banner.gif" width="576" alt="Order confirmed' + (ref ? ' ' + esc(ref) : '') + '" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></div></td></tr>'
+    + '<tr><td style="padding:30px 32px 6px;' + F + 'font-size:16px;line-height:1.65">' + out.slice(0, cut).join('') + next + out.slice(cut).join('') + trackLine + '</td></tr>'
     + '<tr><td style="background:#790B13;padding:20px 32px;' + F + 'font-size:13px;line-height:1.7;color:#FFF0DC;text-align:center"><b style="font-size:14px">Red Apple Distribution</b><br>'
     + '<a href="mailto:sales@redappledistro.com" style="color:#FFF0DC">sales@redappledistro.com</a> &nbsp;|&nbsp; (347) 937-9103 &nbsp;|&nbsp; WhatsApp +1 (502) 616-3671<br>'
     + '<span style="opacity:.85">Wholesale only. Sold to licensed retailers, 21+.</span></td></tr>'
@@ -184,7 +213,15 @@ Deno.serve(async (req) => {
   // 4. send
   const key = Deno.env.get('RESEND_API_KEY') || Deno.env.get('ESEND_API_KEY');
   if (!key) return json({ error: 'not configured' }, 500, allow);
-  const html = kind === 'account' ? brandedHtml(body, subject) : orderHtml(body, subject);
+  let items: Item[] = [];
+  const thumbs = new Set<number>();
+  if (kind !== 'account') {
+    const pl2 = (rec.payload || {}) as Record<string, unknown>;
+    items = Array.isArray(pl2.items) ? (pl2.items as Item[]).filter((i) => i && typeof i === 'object') : [];
+    const idx = await fetch(SITE + '/shop/assets/em/index.json').then((r) => r.json()).catch(() => []);
+    if (Array.isArray(idx)) idx.forEach((n: unknown) => thumbs.add(Number(n)));
+  }
+  const html = kind === 'account' ? brandedHtml(body, subject) : orderHtml(body, subject, items, thumbs);
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },

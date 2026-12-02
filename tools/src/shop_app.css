@@ -912,3 +912,16 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 #eml-pop .eml-cp{opacity:0;transform:scale(.4) rotate(-40deg)}
 #eml-pop.on .eml-cp{opacity:1;transform:none;transition:opacity .2s .25s,transform .45s .25s cubic-bezier(.2,1.6,.4,1),background .15s}
 @media(prefers-reduced-motion:reduce){#eml-pop .eml-t i,#eml-pop.on .eml-t i{transform:none;transition:opacity .15s}#eml-pop .eml-cp,#eml-pop.on .eml-cp{transform:none;transition:opacity .15s}}
+
+/* accounts: welcome email note under the status */
+[data-page=admin] .adm-acc .adm-wl{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--on-b-mute);white-space:nowrap}
+[data-page=admin] .adm-acc td.adm-act{white-space:nowrap;text-align:right;width:1%}
+[data-page=admin] .adm-acc td.adm-act .ib+.ib{margin-left:6px}
+@media(max-width:860px){[data-page=admin] .adm-acc td.adm-act{text-align:left}}
+
+/* make room for the second action icon */
+[data-page=admin] .adm-acc td.adm-req{width:136px;min-width:136px;max-width:136px}
+[data-page=admin] .adm-acc th:nth-child(4),[data-page=admin] .adm-acc td[data-l=Email]{width:158px;min-width:158px;max-width:158px}
+[data-page=admin] .adm-acc td[data-l=Shop]{min-width:96px}
+[data-page=admin] .adm-acc td.adm-ad{min-width:100px;max-width:130px}
+@media(max-width:860px){[data-page=admin] .adm-acc td.adm-req,[data-page=admin] .adm-acc td[data-l=Email]{width:100%;min-width:0;max-width:none}}

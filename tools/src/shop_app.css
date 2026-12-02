@@ -898,3 +898,7 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 #eml-pop .eml-cp svg.bi{width:14px;height:14px}
 @media(prefers-reduced-motion:reduce){#eml-pop{transition:opacity .1s;transform:none}}
 @media(max-width:860px){[data-page=admin] .adm-acc td.adm-em{white-space:normal;overflow:visible}[data-page=admin] .adm-acc a.adm-eml{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}}
+
+#eml-pop .eml-cp{width:34px;min-width:34px;padding:0;justify-content:center}
+#eml-pop .eml-cp .eml-i{display:inline-flex}
+#eml-pop .eml-cp svg.bi{width:16px;height:16px}

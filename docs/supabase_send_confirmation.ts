@@ -13,33 +13,75 @@ const cors = (o: string) => ({ 'Access-Control-Allow-Origin': o, 'Access-Control
 const json = (o: unknown, status: number, origin: string) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...cors(origin) } });
 
 
-// Branded HTML for account emails (welcome / relationship). Plain-text paragraphs in, Red Apple look out.
+// Branded marketing-style HTML for account emails (welcome). The admin edits the opening text; the rest is fixed Red Apple content.
 const SITE = 'https://redappledistribution.com';
+const CATS = ['Disposable vapes', 'Flower and pre-rolls', 'Hemp products', 'Edibles', 'Kratom', 'Smoke accessories'];
+const BRANDS = ['Geek Bar', 'Fogger', 'Razz', 'Kama', 'Melow Felow', 'Hazy Mary', 'Limitless', '7pure', 'Dozo', 'Delta'];
+const WHY: string[][] = [
+  ['A happy, growing customer base.', 'Stores in your area are already ordering from us and coming back to restock.'],
+  ['100% genuine product only.', 'We do not ship or deal in dupes, duplicates or lookalikes, so you can stock with confidence.'],
+  ['Reliable fulfilment.', 'Your shelves stay full of what sells.'],
+  ['Mix and match.', 'Combine categories in a single order, and we tailor the list to your store and your customers, not a one-size-fits-all catalogue.'],
+  ['Easy reordering.', 'Just email or call me and I will handle it.'],
+];
+const F = 'font-family:Arial,Helvetica,sans-serif;';
+const SERIF = "font-family:Georgia,'Times New Roman',serif;";
+const kicker = (t: string, c = '#790B13') => '<p style="margin:0 0 4px;' + F + 'font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:' + c + ';font-weight:700">' + t + '</p>';
+const h2 = (t: string, c = '#2b0a0d', mb = 16) => '<h2 style="margin:0 0 ' + mb + 'px;' + SERIF + 'font-size:26px;line-height:1.2;color:' + c + '">' + t + '</h2>';
+const tile = (t: string, bg: string, bd: string, fg: string, l: number, r: number, pad: string) => '<td style="padding:0 ' + r + 'px 10px ' + l + 'px"><div style="background:' + bg + ';' + (bd ? 'border:1px solid ' + bd + ';' : '') + 'border-radius:14px;padding:' + pad + ';text-align:center;' + F + 'font-size:14px;font-weight:700;color:' + fg + '">' + esc(t) + '</div></td>';
+function grid(items: string[], cols: number, bg: string, bd: string, fg: string, pad: string) {
+  const rows: string[] = [];
+  for (let i = 0; i < items.length; i += cols) {
+    rows.push('<tr>' + items.slice(i, i + cols).map((t, j, arr) => tile(t, bg, bd, fg, j === 0 ? 0 : 5, j === arr.length - 1 ? 0 : 5, pad)).join('') + '</tr>');
+  }
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows.join('') + '</table>';
+}
 function brandedHtml(body: string, title: string) {
   const blocks = body.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
-  const out = blocks.map((b, i) => {
+  const out = blocks.map((b) => {
     const lines = b.split('\n'), bullets = lines.filter((l) => /^- /.test(l));
     if (bullets.length && lines.slice(lines.length - bullets.length).every((l) => /^- /.test(l))) {
       const head = lines.slice(0, lines.length - bullets.length);
       return (head.length ? '<p style="margin:0 0 8px">' + head.map(esc).join('<br>') + '</p>' : '')
-        + '<ul style="margin:0 0 18px;padding-left:22px">' + bullets.map((l) => '<li style="margin:0 0 6px">' + esc(l.slice(2)) + '</li>').join('') + '</ul>';
+        + '<ul style="margin:0 0 14px;padding-left:22px">' + bullets.map((l) => '<li style="margin:0 0 6px">' + esc(l.slice(2)) + '</li>').join('') + '</ul>';
     }
-    const last = i === blocks.length - 1 && blocks.length > 2;
-    return '<p style="margin:0 0 18px;' + (last ? 'color:#790B13;font-weight:600' : '') + '">' + lines.map(esc).join('<br>') + '</p>';
+    return '<p style="margin:0 0 14px">' + lines.map(esc).join('<br>') + '</p>';
   }).join('');
-  const btn = (href: string, label: string, solid: boolean) => '<a href="' + href + '" style="display:inline-block;margin:0 8px 10px 0;padding:13px 24px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;' + (solid ? 'background:#790B13;color:#FFF0DC;border:2px solid #790B13' : 'background:#FFF0DC;color:#790B13;border:2px solid #790B13') + '">' + label + '</a>';
+  const why = WHY.map((w, i) => '<tr><td width="44" valign="top" style="padding:0 0 16px"><div style="width:34px;height:34px;line-height:34px;border-radius:50%;background:#790B13;color:#FFF0DC;text-align:center;font-weight:700;' + F + '">' + (i + 1) + '</div></td><td style="padding:0 0 16px;' + F + 'font-size:15px;line-height:1.55"><b>' + esc(w[0]) + '</b> ' + esc(w[1]) + '</td></tr>').join('');
+  const cta = (href: string, label: string, solid: boolean) => '<a href="' + href + '" style="display:inline-block;margin:0 6px 10px;padding:15px 30px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;' + F + (solid ? 'background:#790B13;color:#FFF0DC;border:2px solid #790B13' : 'background:#FFF8EC;color:#790B13;border:2px solid #790B13') + '">' + label + '</a>';
   return '<!doctype html><html><body style="margin:0;padding:0;background:#EFE2CF">'
     + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(title) + '</div>'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE2CF"><tr><td align="center" style="padding:28px 12px">'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#FFF8EC;border-radius:18px;overflow:hidden;border:1px solid #E3CFB0">'
-    + '<tr><td style="background:#4E070C;padding:22px 32px;border-bottom:5px solid #790B13"><a href="' + SITE + '"><img src="' + SITE + '/shop/assets/email-logo.png" width="170" alt="Red Apple Distribution" style="display:block;border:0;height:auto"></a></td></tr>'
-    + '<tr><td style="padding:32px 32px 14px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#2b0a0d">' + out + '</td></tr>'
-    + '<tr><td style="padding:2px 32px 30px;font-family:Arial,Helvetica,sans-serif">' + btn(SITE + '/shop/', 'Browse the catalog', true) + btn('https://wa.me/15026163671', 'Message us on WhatsApp', false) + '</td></tr>'
-    + '<tr><td style="background:#790B13;padding:20px 32px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#FFF0DC">'
-    + '<b style="font-size:14px">Red Apple Distribution</b><br>Wholesale supply for smoke shops, vape shops and convenience stores across the United States.<br>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE2CF"><tr><td align="center" style="padding:24px 10px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#FFF8EC;border-radius:18px;overflow:hidden;border:1px solid #E3CFB0;' + F + 'color:#2b0a0d">'
+    + '<tr><td style="background:#2E0407;padding:9px 20px;' + F + 'font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#E9C9A6;text-align:center">US wholesale for smoke shops, liquor stores and convenience stores</td></tr>'
+    + '<tr><td style="background:#4E070C;padding:22px 32px 6px"><a href="' + SITE + '"><img src="' + SITE + '/shop/assets/email-logo.png" width="170" alt="Red Apple Distribution" style="display:block;border:0;height:auto"></a></td></tr>'
+    + '<tr><td style="background:#4E070C;padding:18px 32px 34px;border-bottom:6px solid #790B13">'
+    + '<p style="margin:0 0 12px;' + F + 'font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#E9A78F;font-weight:700">Account confirmed</p>'
+    + '<div style="margin:0 0 24px"><img src="' + SITE + '/shop/assets/welcome-banner.gif" width="576" alt="Welcome to Red Apple. Your account is ready." style="display:block;border:0;height:auto;max-width:100%;border-radius:10px"></div>'
+    + '<a href="' + SITE + '/shop/" style="display:inline-block;padding:15px 30px;border-radius:999px;background:#FFF0DC;color:#790B13;font-weight:700;font-size:16px;text-decoration:none;' + F + '">See what we supply</a></td></tr>'
+    + '<tr><td style="padding:34px 32px 8px;' + F + 'font-size:16px;line-height:1.65">' + out + '</td></tr>'
+    + '<tr><td style="padding:18px 32px 6px">' + kicker('What we supply') + h2('Six categories, one order') + grid(CATS, 3, '#fff', '#E3CFB0', '#4E070C', '16px 10px') + '</td></tr>'
+    + '<tr><td style="padding:20px 32px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#790B13;border-radius:16px"><tr><td style="padding:24px 24px 14px">'
+    + kicker('Our top sellers right now', '#F0B9A4') + h2('The brands that move fastest', '#FFF0DC') + grid(BRANDS, 2, '#FFF0DC', '', '#4E070C', '13px 8px').replace(/font-size:14px/g, 'font-size:15px')
+    + '</td></tr></table></td></tr>'
+    + '<tr><td style="padding:30px 32px 6px">' + kicker('Why stores reorder from us') + h2('Built around your store', '#2b0a0d', 18) + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + why + '</table></td></tr>'
+    + '<tr><td style="padding:6px 32px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6EAD6;border:1px solid #E3CFB0;border-radius:14px"><tr><td style="padding:18px 20px;' + F + 'font-size:15px;line-height:1.6"><b style="color:#790B13">Fast, simple delivery.</b> We ship across the US with FedEx and UPS, straight to your door. Availability of some products depends on your state, and we will only offer you what you can sell in yours.</td></tr></table></td></tr>'
+    + '<tr><td style="padding:26px 32px 34px;text-align:center;' + F + '">' + kicker('Your next step') + '<h2 style="margin:0 0 12px;' + SERIF + 'font-size:28px;line-height:1.2;color:#2b0a0d">Let us take your first order</h2>'
+    + '<p style="margin:0 auto 22px;max-width:480px;font-size:16px;line-height:1.6">Reply with the categories or brands you want to stock, plus the best time and the best way to reach you (call, text or WhatsApp), and I will send back a ready-to-order list with pricing, plus your invoice. The sooner you order, the sooner these top sellers are on your shelves and earning for you.</p>'
+    + cta('mailto:sales@redappledistro.com?subject=My%20first%20order', 'Reply with my list', true) + cta('https://wa.me/15026163671', 'Message on WhatsApp', false) + '</td></tr>'
+    + '<tr><td style="padding:0 32px 30px;border-top:1px solid #E3CFB0;' + F + 'font-size:16px;line-height:1.6"><p style="margin:24px 0 0">Best regards,<br><b>Red Apple Distribution Sales</b><br><span style="color:#790B13">(347) 937-9103 | sales@redappledistro.com</span></p></td></tr>'
+    + '<tr><td style="background:#790B13;padding:22px 32px;' + F + 'font-size:13px;line-height:1.7;color:#FFF0DC;text-align:center"><b style="font-size:14px">Red Apple Distribution</b><br>Wholesale supply for smoke shops, liquor stores and convenience stores across the United States.<br>'
     + '<a href="mailto:sales@redappledistro.com" style="color:#FFF0DC">sales@redappledistro.com</a> &nbsp;|&nbsp; (347) 937-9103 &nbsp;|&nbsp; WhatsApp +1 (502) 616-3671<br>'
-    + '<span style="opacity:.8">Wholesale only. Sold to licensed retailers, 21+.</span></td></tr>'
+    + '<span style="opacity:.85">Wholesale only. Sold to licensed retailers, 21+.</span></td></tr>'
     + '</table></td></tr></table></body></html>';
+}
+// Plain-text twin of the same email, for mail apps that do not show HTML.
+function brandedText(body: string) {
+  return body + '\n\nWHAT WE SUPPLY\n' + CATS.map((c) => '- ' + c).join('\n') + '\n\nOUR TOP SELLERS RIGHT NOW\n' + BRANDS.join(', ')
+    + '\n\nWHY STORES REORDER FROM US\n' + WHY.map((w) => '- ' + w[0] + ' ' + w[1]).join('\n')
+    + '\n\nFast, simple delivery: we ship across the US with FedEx and UPS. Availability of some products depends on your state, and we will only offer you what you can sell in yours.'
+    + '\n\nYOUR NEXT STEP\nReply with the categories or brands you want to stock, plus the best time and way to reach you (call, text or WhatsApp +1 (502) 616-3671), and I will send back a ready-to-order list with pricing, plus your invoice.'
+    + '\n\nBest regards,\nRed Apple Distribution Sales\n(347) 937-9103 | sales@redappledistro.com\nWholesale only. Sold to licensed retailers, 21+.';
 }
 
 async function db(path: string, init: RequestInit = {}) {
@@ -99,7 +141,7 @@ Deno.serve(async (req) => {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: body }),
+    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: kind === 'account' ? brandedText(body) : body }),
   });
   if (!r.ok) return json({ error: 'send failed' }, 502, allow);
 

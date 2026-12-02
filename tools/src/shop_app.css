@@ -945,3 +945,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .nq-res li{padding:0}.nq-res .nq-pick{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 14px;cursor:pointer;border-radius:12px}
 .nq-res .nq-pick:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.nq-res .nq-pick:hover{background:rgba(255,240,220,.08)}}
+
+.nq-shiprow{display:flex;justify-content:flex-end;margin-top:14px}.nq-shiprow .rq-f{width:min(100%,320px)}

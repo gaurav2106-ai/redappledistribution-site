@@ -949,3 +949,12 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .nq-shiprow{display:flex;justify-content:flex-end;margin-top:14px}.nq-shiprow .rq-f{width:min(100%,320px)}
 
 [data-page=admin] .adm-acc td[data-l=Status]{text-align:left}[data-page=admin] .adm-acc .adm-st{display:block;gap:0}
+
+/* Icon buttons: one size, even gaps, icon centred, same end padding everywhere */
+:root{--ib:38px;--ib-gap:8px;--ib-edge:16px}
+.ib,.adm-tools .ib,.adm-qbar .adm-tools .ib,[data-page=admin] .adm-q2 .qt-act .ib,.adm-acc td.adm-act .ib,.qd .qd-btns .ib{width:var(--ib)!important;min-width:var(--ib)!important;height:var(--ib)!important;min-height:var(--ib)!important;max-width:none!important;padding:0!important;border-radius:50%!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;line-height:0;box-sizing:border-box}
+.ib svg.bi,.adm-acc td.adm-act .ib svg.bi,.qd .qd-btns .rq-btn.ib svg.bi{width:18px!important;height:18px!important;margin:0!important;flex:none}
+.ib+.ib,[data-page=admin] .adm-acc td.adm-act .ib+.ib,[data-page=admin] .adm-q2 .qt-act .ib+.ib{margin-left:var(--ib-gap)!important}
+.qd-fr>div:first-child{display:flex;align-items:center;gap:var(--ib-gap)}
+.qd-fr>div:first-child .ib+.ib{margin-left:0!important}
+[data-page=admin] .adm-q2 .qt-act{white-space:nowrap;padding-right:var(--ib-edge)}

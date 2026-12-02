@@ -419,7 +419,7 @@ async function loadDash(){const pg=MAIN();paintDash(pg);
 
 // ---- admin approvals (UI check is cosmetic; the database policies decide)
 const A={rows:null,q:'',f:'all',err:'',loading:false,tab:'accounts',quotes:null,qerr:'',qloading:false,qq:'',qf:'all',qSel:'',qTab:'',qCancel:'',aSel:''};
-const isStaff=r=>/@redappledistro\.com$/i.test(r.email||'')||ADMINS.includes(r.email),shopRows=()=>(A.rows||[]).filter(r=>!isStaff(r));
+const isTestAcc=r=>/^(iamgauravdgr52@gmail\.com|gaurav[^@]*@.+)$/i.test(String(r.email||'').trim())||/^test\b/i.test(String(r.shop||'').trim()),isStaff=r=>/@redappledistro\.com$/i.test(r.email||'')||ADMINS.includes(r.email)||isTestAcc(r),shopRows=()=>(A.rows||[]).filter(r=>!isStaff(r));
 let _no=null,_noK='';
 function acctNo(r){const ids=shopRows().slice().sort((x,y)=>String(x.created_at||'').localeCompare(String(y.created_at||''))||String(x.id).localeCompare(String(y.id))).map(x=>x.id),k=ids.join('|');if(_noK!==k){_noK=k;_no=new Map(ids.map((id,i)=>[id,i+1]))}return 'RA-A'+String(1000+(_no.get(r.id)||0))}
 function admRows(){const q=A.q.toLowerCase();return shopRows().filter(r=>(A.f==='all'||r.status===A.f)&&(!q||[r.shop,r.name,r.email,r.phone,r.whatsapp,r.address,r.state,r.payment_pref,r.requirements].join(' ').toLowerCase().includes(q)))}
@@ -647,7 +647,7 @@ const NQK='ra_nq_draft',NQUN=['box','jar','bottle','unit','piece','case','pack',
 const NQ=Object.assign({uid:'',lines:[],notes:'',ship:'',cq:'',sq:'',review:false,saving:false,done:null,err:'',bad:{}},(()=>{const d=ld(NQK,{})||{};return{uid:String(d.uid||''),lines:(Array.isArray(d.lines)?d.lines:[]).filter(l=>l&&l.k&&l.custom),notes:String(d.notes||''),ship:String(d.ship==null?'':d.ship)}})());
 const nqSaveDraft=()=>sv(NQK,{uid:NQ.uid,lines:NQ.lines,notes:NQ.notes,ship:NQ.ship});
 const nqKey=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const nqCust=()=>(A.rows||[]).filter(r=>r.status==='approved').sort((a,b)=>String(a.shop||a.email).toLowerCase()<String(b.shop||b.email).toLowerCase()?-1:1);
+const nqCust=()=>(A.rows||[]).filter(r=>r.status==='approved'&&!isTestAcc(r)).sort((a,b)=>String(a.shop||a.email).toLowerCase()<String(b.shop||b.email).toLowerCase()?-1:1);
 const nqCur=()=>(A.rows||[]).find(r=>r.id===NQ.uid)||null;
 function nqBoxes(l){const q=+l.qty;if(!(q>0))return 0;if(l.custom)return l.unit==='box'?q:0;const p=byId(l.id);return p?q*factor(p,l.unit):0}
 function nqTotals(){let b=0,v=0,sh=0;NQ.lines.forEach(l=>{b+=nqBoxes(l);const pr=+l.price,q=+l.qty;if(pr>0&&q>0)v+=pr*q});if(v>0)sh=+NQ.ship>0?+NQ.ship:0;return{lines:NQ.lines.length,boxes:Math.round(b*10)/10,items:Math.round(v*100)/100,ship:Math.round(sh*100)/100,value:Math.round((v+sh)*100)/100}}

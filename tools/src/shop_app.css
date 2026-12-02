@@ -457,6 +457,8 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .aa-line,.aa-q{padding:12px 0;border-top:1px solid var(--line-b)}
 .aa-line b{display:block;font-weight:500}.aa-line span,.aa-line em{display:block;font-size:14px;font-style:normal;color:var(--on-b-mute)}
 .aa-q-h{display:flex;justify-content:space-between;gap:12px;align-items:center}.aa-q-h span{display:block;font-size:14px;color:var(--on-b-mute)}
+.aa-trk{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:12px 0 0}.aa-trk span{font-size:14px;color:var(--on-b-mute);overflow-wrap:anywhere}
+.qd-trk{display:grid;gap:12px}.qd-trk-f{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px}@media(max-width:480px){.qd-trk-f{grid-template-columns:1fr}}
 .aa-q-l{margin-top:8px;font-size:16px}.aa-q-l li{padding:2px 0}.aa-q-l em{font-style:normal;color:var(--on-b-mute)}
 .aa-more{color:var(--on-b-mute)}
 .aa-out{margin-top:24px}

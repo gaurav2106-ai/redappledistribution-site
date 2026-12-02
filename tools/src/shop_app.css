@@ -958,3 +958,7 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qd-fr>div:first-child{display:flex;align-items:center;gap:var(--ib-gap)}
 .qd-fr>div:first-child .ib+.ib{margin-left:0!important}
 [data-page=admin] .adm-q2 .qt-act{white-space:nowrap;padding-right:var(--ib-edge)}
+
+/* Units column: quantity with the unit chosen on the quote, one line per unit */
+.qu{display:block;white-space:nowrap}
+[data-page=admin] .adm-q2 .c-box{width:11%}[data-page=admin] .adm-q2 .c-mail{width:15%}

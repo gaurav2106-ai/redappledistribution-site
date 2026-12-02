@@ -22,7 +22,7 @@ const WHY: string[][] = [
   ['100% genuine product only.', 'We do not ship or deal in dupes, duplicates or lookalikes, so you can stock with confidence.'],
   ['Reliable fulfilment.', 'Your shelves stay full of what sells.'],
   ['Mix and match.', 'Combine categories in a single order, and we tailor the list to your store and your customers, not a one-size-fits-all catalogue.'],
-  ['Easy reordering.', 'Just email or call me and I will handle it.'],
+  ['Easy reordering.', "Just email, call or WhatsApp our team and we'll handle it."],
 ];
 const F = 'font-family:Arial,Helvetica,sans-serif;';
 const SERIF = "font-family:Georgia,'Times New Roman',serif;";
@@ -68,7 +68,7 @@ function brandedHtml(body: string, title: string) {
     + '<tr><td style="padding:6px 32px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6EAD6;border:1px solid #E3CFB0;border-radius:14px"><tr><td style="padding:18px 20px;' + F + 'font-size:15px;line-height:1.6"><b style="color:#790B13">Fast, simple delivery.</b> We ship across the US with FedEx and UPS, straight to your door. Availability of some products depends on your state, and we will only offer you what you can sell in yours.</td></tr></table></td></tr>'
     + '<tr><td style="padding:26px 32px 34px;text-align:center;' + F + '">' + kicker('Your next step') + '<h2 style="margin:0 0 12px;' + SERIF + 'font-size:28px;line-height:1.2;color:#2b0a0d">Let us take your first order</h2>'
     + '<p style="margin:0 auto 22px;max-width:480px;font-size:16px;line-height:1.6">Reply with the categories or brands you want to stock, plus the best time and the best way to reach you (call, text or WhatsApp), and I will send back a ready-to-order list with pricing, plus your invoice. The sooner you order, the sooner these top sellers are on your shelves and earning for you.</p>'
-    + cta('mailto:sales@redappledistro.com?subject=My%20first%20order', 'Reply with my list', true) + cta('https://wa.me/15026163671', 'Message on WhatsApp', false) + '</td></tr>'
+    + cta('mailto:sales@redappledistro.com?subject=My%20first%20order', 'Reply with my list', true) + cta('https://wa.me/15026163671', 'Message us', false) + '</td></tr>'
     + '<tr><td style="padding:0 32px 30px;border-top:1px solid #E3CFB0;' + F + 'font-size:16px;line-height:1.6"><p style="margin:24px 0 0">Best regards,<br><b>Red Apple Distribution Sales</b><br><span style="color:#790B13">(347) 937-9103 | sales@redappledistro.com</span></p></td></tr>'
     + '<tr><td style="background:#790B13;padding:22px 32px;' + F + 'font-size:13px;line-height:1.7;color:#FFF0DC;text-align:center"><b style="font-size:14px">Red Apple Distribution</b><br>Wholesale supply for smoke shops, liquor stores and convenience stores across the United States.<br>'
     + '<a href="mailto:sales@redappledistro.com" style="color:#FFF0DC">sales@redappledistro.com</a> &nbsp;|&nbsp; (347) 937-9103 &nbsp;|&nbsp; WhatsApp +1 (502) 616-3671<br>'

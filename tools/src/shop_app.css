@@ -842,3 +842,22 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 [data-page=admin] .adm-acc td[data-l=Shop]{min-width:120px}
 [data-page=admin] .adm-acc .adm-req{max-width:120px;min-width:90px}
 [data-page=admin] .adm-acc td[data-l=Email]{max-width:200px;overflow-wrap:anywhere}
+
+/* looking-for note: last column, 3 lines, click to expand */
+[data-page=admin] .adm-acc td.adm-req{width:240px;min-width:220px;max-width:260px;vertical-align:top;padding-top:14px}
+[data-page=admin] .adm-acc .adm-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;cursor:pointer;line-height:1.5;overflow-wrap:anywhere}
+[data-page=admin] .adm-acc .adm-note.open{display:block;-webkit-line-clamp:unset;line-clamp:unset}
+
+/* looking-for note: full-width line under its account, 2 lines, click to expand */
+[data-page=admin] .adm-acc tr.has-note>td{border-bottom:0}
+[data-page=admin] .adm-acc tr.adm-nr>td{padding:0 9px 14px 9px;font-size:14px;color:var(--on-b-mute)}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note{max-width:100ch;margin-left:92px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;cursor:pointer;line-height:1.5}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note b{font-weight:500;color:var(--on-b)}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note.open{display:block;-webkit-line-clamp:unset;line-clamp:unset}
+@media(max-width:860px){[data-page=admin] .adm-acc tr.adm-nr .adm-note{margin-left:0}}
+
+[data-page=admin] .adm-acc tr.adm-nr>td{text-align:left}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note{display:flex;gap:12px;align-items:flex-start;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note b{flex:none;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding-top:2px;color:var(--on-b-mute)}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0}
+[data-page=admin] .adm-acc tr.adm-nr .adm-note.open span{display:block;-webkit-line-clamp:unset;line-clamp:unset}

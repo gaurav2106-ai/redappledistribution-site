@@ -627,20 +627,6 @@ function qDrawerPaint(){let root=document.getElementById('qd-root');
  const b=root.querySelector('.qd-b');if(b)b.scrollTop=sc;
  if(!fresh)root.querySelectorAll('.qd,.qd-ov').forEach(x=>x.classList.add('no-anim'));
  const t=fresh?root.querySelector('.qd-x'):root.querySelector('.qd');if(t)t.focus({preventScroll:true})}
-/* click a clipped cell (ending in ...) to see the full text */
-const xpCut=td=>[td,...td.querySelectorAll('*')].some(e=>e.nodeType===1&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)&&getComputedStyle(e).display!=='inline');
-const xpCell=t=>{const td=t&&t.closest&&t.closest('.adm-tbl td, .adm-acc td');return td&&!td.matches('.adm-act,.qt-act')&&!(t.closest('button')&&!t.closest('.qt-invc .qt-trkb'))?td:null};
-function xpClose(){const o=document.getElementById('xp-pop');if(o)o.remove()}
-document.addEventListener('mouseover',e=>{const td=xpCell(e.target);if(td&&!td.classList.contains('xp-can')&&xpCut(td))td.classList.add('xp-can')});
-document.addEventListener('click',e=>{const pop=document.getElementById('xp-pop');if(pop&&pop.contains(e.target)){if(e.target.closest('[data-xp-copy]')){const t=pop.querySelector('.xp-t').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>{})}catch(_){}}else if(e.target.closest('[data-xp-x]'))xpClose();return}
- const td=xpCell(e.target);if(!td||!td.classList.contains('xp-can')||!xpCut(td)){xpClose();return}
- e.preventDefault();e.stopPropagation();xpClose();
- const full=((td.querySelector('[title]')||{}).title||td.textContent).replace(/\s+/g,' ').trim();if(!full)return;
- const d=document.createElement('div');d.id='xp-pop';d.setAttribute('role','dialog');d.innerHTML='<div class="xp-l"></div><div class="xp-t"></div><div class="xp-b"><button type="button" class="rq-btn ghost" data-xp-copy data-noico="1">Copy</button><button type="button" class="rq-btn ghost" data-xp-x data-noico="1">Close</button></div>';
- d.querySelector('.xp-l').textContent=td.dataset.l||'Details';d.querySelector('.xp-t').textContent=full;document.body.appendChild(d);
- const r=td.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;let x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+6;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-6);d.style.left=x+'px';d.style.top=y+'px'},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')xpClose()});
-window.addEventListener('scroll',xpClose,true);
 document.addEventListener('change',e=>{const f=e.target;if(f&&f.id==='qi-f'&&f.files&&f.files[0])invUp(f.dataset.id,f.files[0],f);if(f&&f.id==='qi-n'){const q=(A.quotes||[]).find(x=>x.id===f.dataset.id),v=q&&invOf(q.payload);if(q&&v&&SESS&&f.value.trim()!==v.num){const pl=Object.assign({},q.payload||{});pl.invoice=Object.assign({},pl.invoice,{number:f.value.trim()});B.updateQuote(q.id,pl,+q.total_boxes||0).then(()=>{q.payload=pl;admPaintQ(MAIN(),true);toast('Invoice number saved')},()=>toast('Could not save the invoice number'))}}});
 function qClose(){const id=A.qSel;A.qSel='';A.qTab='';A.qCancel='';A.qEdit=null;qDrawerPaint();admPaintQ(MAIN());if(id){const b=document.querySelector('.qt-act [data-id="'+id.replace(/"/g,'')+'"]');if(b)b.focus({preventScroll:true})}}
 document.addEventListener('keydown',e=>{if(!A.qSel)return;const root=document.getElementById('qd-root');if(!root||root.hidden)return;

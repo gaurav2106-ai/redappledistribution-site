@@ -1012,21 +1012,3 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qd-invn{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;max-width:320px}
 .qd-invn span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .qd-invn input{height:44px}
-
-/* ROOMIER ADMIN TABLES: wider page, more padding, click a clipped cell to read it in full */
-@media(min-width:900px){
- [data-page=admin] .adm-q2 th,[data-page=admin] .adm-q2 td{padding-left:12px;padding-right:12px}
- [data-page=admin] .adm-q2 td{padding-top:14px;padding-bottom:14px}
- [data-page=admin] .adm-q2 .qt-row td{height:76px}
- [data-page=admin] .adm-acc th,[data-page=admin] .adm-acc td{padding:12px 10px}
- [data-page=admin] .adm-acc td{height:84px}
-}
-[data-page=admin] td.xp-can,[data-page=admin] td.xp-can *{cursor:zoom-in}
-[data-page=admin] td.xp-can .qt-trkb{cursor:zoom-in}
-#xp-pop{position:fixed;z-index:3000;width:min(360px,calc(100vw - 24px));max-height:60vh;overflow:auto;padding:16px 18px;border-radius:16px;background:#2b0a0d;border:1px solid rgba(255,240,220,.28);box-shadow:0 18px 48px rgba(0,0,0,.45);color:#fff0dc;display:grid;gap:10px}
-#xp-pop .xp-l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
-#xp-pop .xp-t{font-size:15px;line-height:1.55;overflow-wrap:anywhere;user-select:text}
-#xp-pop .xp-b{display:flex;gap:10px}
-#xp-pop .rq-btn{min-height:40px;padding:0 16px;font-size:14px}
-
-@media(min-width:900px){[data-page=admin] .adm-acc th:nth-child(1){width:7%}[data-page=admin] .adm-acc th:nth-child(2){width:8%}[data-page=admin] .adm-acc th:nth-child(3){width:7%}[data-page=admin] .adm-acc th:nth-child(4){width:10%}[data-page=admin] .adm-acc th:nth-child(5){width:12%}[data-page=admin] .adm-acc th:nth-child(6){width:4%}[data-page=admin] .adm-acc th:nth-child(7){width:11%}[data-page=admin] .adm-acc th:nth-child(8){width:9%}[data-page=admin] .adm-acc th:nth-child(9){width:7%}[data-page=admin] .adm-acc th:nth-child(10){width:9%}[data-page=admin] .adm-acc th:nth-child(11){width:8%}[data-page=admin] .adm-acc th:nth-child(12){width:8%}}

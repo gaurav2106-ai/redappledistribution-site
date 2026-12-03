@@ -975,7 +975,7 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 /* Invoice: admin drawer panel, table column widths (kept last so they win), four-tab strip */
 .qd-inv .qd-invf{margin:0 0 12px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.qd-inv .qd-invf b{font-weight:500}
 .qd-tabs{overflow-x:auto;scrollbar-width:none}.qd-tabs::-webkit-scrollbar{display:none}.qd-tabs button{flex:none;white-space:nowrap}
-[data-page=admin] .adm-q2 .c-shop{width:11%}[data-page=admin] .adm-q2 .c-mail{width:9%}[data-page=admin] .adm-q2 .c-ref{width:9%}[data-page=admin] .adm-q2 .c-type{width:9%}[data-page=admin] .adm-q2 .c-date{width:10%}[data-page=admin] .adm-q2 .c-box{width:6%}[data-page=admin] .adm-q2 .c-tot{width:8%}[data-page=admin] .adm-q2 .c-trk{width:15%}[data-page=admin] .adm-q2 .c-inv{width:9%}[data-page=admin] .adm-q2 .c-st{width:9%}
+[data-page=admin] .adm-q2 .c-shop{width:9%}[data-page=admin] .adm-q2 .c-mail{width:6%}[data-page=admin] .adm-q2 .c-ref{width:9%}[data-page=admin] .adm-q2 .c-type{width:9%}[data-page=admin] .adm-q2 .c-date{width:11%}[data-page=admin] .adm-q2 .c-box{width:6%}[data-page=admin] .adm-q2 .c-tot{width:8%}[data-page=admin] .adm-q2 .c-trk{width:15%}[data-page=admin] .adm-q2 .c-inv{width:13%}[data-page=admin] .adm-q2 .c-st{width:9%}
 /* ALIGNMENT LAYER (last on purpose): one set of sizes for admin tables, quote panel forms and buttons.
    Controls are 44px, panel buttons are 44px, rows are 64px, long text clamps to 2 lines with the full text on hover. */
 [data-page=admin] :is(.rq-in,.rq-sel),.qd :is(.rq-in,.rq-sel){height:44px;min-height:44px;font-size:14px}
@@ -1004,3 +1004,11 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
  [data-page=admin] .adm-acc td.adm-req .adm-note,[data-page=admin] .adm-acc td.adm-ad{font-size:14px;color:inherit;-webkit-line-clamp:unset;line-clamp:unset}
 }
 .aa-link{padding-left:0;padding-right:0}
+
+/* invoice cell: number + view icon, number field in drawer */
+[data-page=admin] .adm-q2 .qt-invc{display:flex;align-items:center;gap:6px;min-width:0}
+[data-page=admin] .adm-q2 .qt-invc .qt-trkb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+[data-page=admin] .adm-q2 .qt-invc .ib{flex:0 0 auto;width:34px;height:34px;min-height:34px;padding:0}
+.qd-invn{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;max-width:320px}
+.qd-invn span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.qd-invn input{height:44px}

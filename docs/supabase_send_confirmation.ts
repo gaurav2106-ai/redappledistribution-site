@@ -213,18 +213,20 @@ function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
   const inv = (pl.invoice || {}) as Record<string, unknown>, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
   const when = inv.uploaded_at ? new Date(String(inv.uploaded_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
   const amt = Number(pl.order_total) > 0 ? money(pl.order_total) : '';
-  const row = (k: string, v: string, last = false) => '<tr><td style="padding:13px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a55">' + k + '</td>'
-    + '<td align="right" style="padding:13px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + SERIF + 'font-size:18px;color:#2b0a0d">' + v + '</td></tr>';
+  const row = (k: string, v: string, last = false) => '<tr><td valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:12px;line-height:20px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a55">' + k + '</td>'
+    + '<td align="right" valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:15px;line-height:20px;font-weight:700;color:#2b0a0d">' + v + '</td></tr>';
+  const num = String(inv.number || '').trim();
   const hero = '<tr><td style="background:#4E070C;padding:18px 32px 34px;border-bottom:6px solid #790B13">'
     + '<p style="margin:0 0 10px;' + F + 'font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#D9B26A">Invoice' + (ref ? ' &nbsp;&middot;&nbsp; ' + esc(ref) : '') + '</p>'
     + '<h1 style="margin:0;' + SERIF + 'font-size:36px;line-height:1.15;font-weight:400;color:#FFF0DC">Your invoice is ready</h1>'
     + '<div style="width:56px;height:2px;background:#D9B26A;margin-top:18px;font-size:0;line-height:0">&nbsp;</div></td></tr>';
   const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;background:#fff;border:1px solid #E3CFB0;border-top:3px solid #D9B26A;border-radius:6px 6px 14px 14px"><tr><td style="padding:10px 26px 6px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    + (num ? row('Invoice number', esc(num)) : '')
     + row('Order', esc(ref || 'Your order'))
     + (when ? row('Invoice date', esc(when)) : '')
     + (amt ? row('Amount', amt) : '')
-    + row('Status', '<span style="color:#2E7D4F">Payment received</span>', true)
+    + row('Status', '<span style="color:#2E7D4F;font-weight:700">Payment received</span>', true)
     + '</table></td></tr></table>';
   const cta = '<div style="text-align:center;margin:0 0 6px">' + pBtn(SITE + '/shop/account/', 'Download invoice', true) + '</div>'
     + '<p style="margin:0 0 20px;font-size:13px;line-height:1.6;text-align:center;color:#6b4a45">Sign in to your account and open Quote history to download the PDF.</p>';

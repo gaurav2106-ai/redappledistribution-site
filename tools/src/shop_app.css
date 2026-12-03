@@ -1012,3 +1012,31 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qd-invn{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;max-width:320px}
 .qd-invn span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .qd-invn input{height:44px}
+
+/* ROOMIER ADMIN TABLES: wider page, more padding, click a clipped cell to read it in full */
+@media(min-width:900px){
+ [data-page=admin] .adm-q2 th,[data-page=admin] .adm-q2 td{padding-left:12px;padding-right:12px}
+ [data-page=admin] .adm-q2 td{padding-top:14px;padding-bottom:14px}
+ [data-page=admin] .adm-q2 .qt-row td{height:76px}
+ [data-page=admin] .adm-acc th,[data-page=admin] .adm-acc td{padding:12px 10px}
+ [data-page=admin] .adm-acc td{height:84px}
+}
+[data-page=admin] td.xp-can,[data-page=admin] td.xp-can *,[data-page=admin] td.xp-open,[data-page=admin] td.xp-open *{cursor:pointer}
+[data-page=admin] td.xp-measure,[data-page=admin] td.xp-measure *{white-space:nowrap!important;overflow:visible!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important}
+[data-page=admin] td.xp-measure>*,[data-page=admin] td.xp-measure .adm-cl,[data-page=admin] td.xp-measure .adm-note{display:block!important;width:max-content!important;max-width:none!important}
+[data-page=admin] td.xp-open,[data-page=admin] td.xp-open *{white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:anywhere}
+[data-page=admin] td.xp-open .adm-cl,[data-page=admin] td.xp-open .adm-note,[data-page=admin] td.xp-open td.adm-em a{display:block!important}
+[data-page=admin] td.xp-open .qt-trkb{height:auto;min-height:34px;padding-top:6px;padding-bottom:6px;text-align:left}
+
+@media(min-width:900px){[data-page=admin] .adm-acc th:nth-child(1){width:7%}[data-page=admin] .adm-acc th:nth-child(2){width:8%}[data-page=admin] .adm-acc th:nth-child(3){width:7%}[data-page=admin] .adm-acc th:nth-child(4){width:10%}[data-page=admin] .adm-acc th:nth-child(5){width:12%}[data-page=admin] .adm-acc th:nth-child(6){width:6%}[data-page=admin] .adm-acc th:nth-child(7){width:10%}[data-page=admin] .adm-acc th:nth-child(8){width:8%}[data-page=admin] .adm-acc th:nth-child(9){width:7%}[data-page=admin] .adm-acc th:nth-child(10){width:9%}[data-page=admin] .adm-acc th:nth-child(11){width:8%}[data-page=admin] .adm-acc th:nth-child(12){width:8%}}
+
+/* Accounts: enough room per column so words never run into each other; the card scrolls sideways on narrower screens */
+@media(min-width:900px){
+ [data-page=admin] .adm-acc th:nth-child(1){width:8%}[data-page=admin] .adm-acc th:nth-child(2){width:9%}[data-page=admin] .adm-acc th:nth-child(3){width:7%}[data-page=admin] .adm-acc th:nth-child(4){width:8%}[data-page=admin] .adm-acc th:nth-child(5){width:11%}[data-page=admin] .adm-acc th:nth-child(6){width:7%}[data-page=admin] .adm-acc th:nth-child(7){width:9%}[data-page=admin] .adm-acc th:nth-child(8){width:8%}[data-page=admin] .adm-acc th:nth-child(9){width:8%}[data-page=admin] .adm-acc th:nth-child(10){width:10%}[data-page=admin] .adm-acc th:nth-child(11){width:7%}[data-page=admin] .adm-acc th:nth-child(12){width:8%}
+ [data-page=admin] .adm-acc{min-width:1160px}
+ [data-page=admin] .adm-acc th,[data-page=admin] .adm-acc td{padding:14px 9px;line-height:1.45;overflow-wrap:normal;word-break:normal;hyphens:none}
+ [data-page=admin] .adm-acc td{height:76px}
+ [data-page=admin] .adm-acc th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ [data-page=admin] .adm-acc td.xp-open{height:auto;vertical-align:top}
+ [data-page=admin] .adm-acc td.xp-open,[data-page=admin] .adm-acc td.xp-open *{white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;word-break:normal}
+}

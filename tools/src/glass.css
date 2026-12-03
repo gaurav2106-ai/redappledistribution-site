@@ -76,3 +76,20 @@ b,th{font-weight:500}
 .nav__acct-btn.btn--line{background:transparent!important;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(255,240,220,.45)!important}
 .nav__acct-btn.btn--line::before{display:none}
 .nav__acct-btn.btn--line:hover{background:rgba(255,240,220,.12)!important}
+
+/* ---- quiet buttons for the retailer account and the admin screens (no glass, no sheen, no icon beside text) ----
+   Main action: one flat ivory button. Secondary action: plain text. Icon-only row actions: flat icon with a soft tint on hover.
+   Tabs: text with an underline on the active one. */
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) :is(.rq-btn,.adm-tab)::before,
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) :is(.rq-btn,.adm-tab)::after{display:none!important}
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn:not(.ghost){background:var(--ivory,#FFF0DC)!important;border:0!important;border-radius:10px;box-shadow:none;color:var(--burgundy,#790B13);font-weight:500}
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn.ghost{background:transparent!important;border:0!important;border-radius:10px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ivory,#FFF0DC);font-weight:500;padding-left:14px;padding-right:14px;text-underline-offset:4px}
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn.ib{padding:0;border-radius:10px!important}
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn.ib.ghost{color:var(--ivory,#FFF0DC)}
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .adm-tab{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ivory,#FFF0DC);opacity:.72;padding-left:6px;padding-right:6px}
+:is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .adm-tab.on{border-bottom-color:var(--ivory,#FFF0DC)!important;opacity:1;color:var(--ivory,#FFF0DC)}
+@media(hover:hover) and (pointer:fine){
+ :is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn:not(.ghost):hover:not(:disabled){background:#fff!important;transform:none;box-shadow:none}
+ :is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn.ghost:hover:not(:disabled){background:transparent!important;color:#fff;text-decoration:underline;transform:none}
+ :is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .rq-btn.ib.ghost:hover:not(:disabled){background:rgba(255,240,220,.14)!important;text-decoration:none}
+ :is(main[data-page=account],main[data-page=admin],#qd-root,#ad-root) .adm-tab:not(.on):hover{background:transparent!important;opacity:1;transform:none}}

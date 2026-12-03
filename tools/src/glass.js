@@ -54,6 +54,7 @@
  function svg(n,end){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','bi');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.innerHTML=P[n];if(end)s.setAttribute('data-end','');return s}
  function one(b){
   if(b.hasAttribute('data-noico')||b.querySelector('svg.bi'))return;
+  if(b.closest&&b.closest('main[data-page=account],main[data-page=admin],#qd-root,#ad-root'))return;
   var t=(b.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
   if(!t||/^[\d\s]+$/.test(t))return;
   for(var i=0;i<R.length;i++){if(R[i][0].test(t)){var e=R[i][2]===1;e?b.appendChild(svg(R[i][1],1)):b.insertBefore(svg(R[i][1]),b.firstChild);return}}

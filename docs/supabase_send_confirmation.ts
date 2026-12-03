@@ -88,7 +88,7 @@ function brandedText(body: string) {
 // Animated banner, order card with product photos and prices, price summary, what happens next (invoice and tracking
 // number by email shortly), a one-line pointer to tracking on the website, Message us. The admin's text is rendered, never replaced.
 type Item = Record<string, unknown>;
-const money = (n: unknown) => '$' + (Math.round(Number(n) * 100) / 100).toFixed(2);
+const money = (n: unknown) => '$' + (Math.round(Number(n) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function orderHtml(body: string, title: string, items: Item[], thumbs: Set<number>) {
   const SUM = /^(Items|Shipping|Order total|Total):\s*(.+)$/i;
   const ref = (title.match(/RA-[A-Z0-9-]+/i) || [''])[0].toUpperCase();
@@ -160,6 +160,77 @@ function orderHtml(body: string, title: string, items: Item[], thumbs: Set<numbe
     + '</table></td></tr></table></body></html>';
 }
 
+// ---- Tracking and invoice emails (Admin > Quotes > Emails). Same Red Apple branding as the order confirmation.
+const CARRIERS: Record<string, { n: string; u: (n: string) => string }> = {
+  fedex: { n: 'FedEx', u: (n) => 'https://www.fedex.com/fedextrack/?trknbr=' + encodeURIComponent(n) },
+  ups: { n: 'UPS', u: (n) => 'https://www.ups.com/track?tracknum=' + encodeURIComponent(n) },
+};
+function trackOf(pl: Record<string, unknown>) {
+  const c = String(pl.tracking_carrier || '').toLowerCase(), n = String(pl.tracking_number || '').trim();
+  return CARRIERS[c] && n ? { name: CARRIERS[c].n, num: n, url: CARRIERS[c].u(n) } : null;
+}
+const pBtn = (href: string, label: string, solid: boolean) => '<a href="' + href + '" style="display:inline-block;margin:0 6px 10px;padding:' + (solid ? '14px 30px' : '12px 28px') + ';border-radius:999px;'
+  + (solid ? 'background:#790B13;color:#FFF0DC;' : 'border:2px solid #790B13;color:#790B13;') + 'font-weight:700;font-size:16px;text-decoration:none;' + F + '">' + label + '</a>';
+function mailShell(pre: string, hero: string, inner: string) {
+  return '<!doctype html><html><body style="margin:0;padding:0;background:#EFE2CF">'
+    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(pre) + '</div>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE2CF"><tr><td align="center" style="padding:24px 10px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#FFF8EC;border-radius:18px;overflow:hidden;border:1px solid #E3CFB0;' + F + 'color:#2b0a0d">'
+    + '<tr><td style="background:#4E070C;padding:22px 32px 4px"><a href="' + SITE + '"><img src="' + SITE + '/shop/assets/email-logo.png" width="170" alt="Red Apple Distribution" style="display:block;border:0;height:auto;max-width:100%"></a></td></tr>'
+    + hero
+    + '<tr><td style="padding:30px 32px 10px;' + F + 'font-size:16px;line-height:1.65">' + inner + '</td></tr>'
+    + '<tr><td style="background:#790B13;padding:20px 32px;' + F + 'font-size:13px;line-height:1.7;color:#FFF0DC;text-align:center"><b style="font-size:14px">Red Apple Distribution</b><br>'
+    + '<a href="mailto:sales@redappledistro.com" style="color:#FFF0DC">sales@redappledistro.com</a> &nbsp;|&nbsp; (347) 937-9103 &nbsp;|&nbsp; WhatsApp +1 (502) 616-3671<br>'
+    + '<span style="opacity:.85">Wholesale only. Sold to licensed retailers, 21+.</span></td></tr>'
+    + '</table></td></tr></table></body></html>';
+}
+const mailParas = (body: string, skip: RegExp) => body.split(/\n{2,}/).map((b) => b.trim()).filter((b) => b && !b.split('\n').every((l) => skip.test(l)))
+  .map((b) => '<p style="margin:0 0 16px">' + b.split('\n').map(esc).join('<br>') + '</p>').join('');
+const stepRow = (n: string, done: boolean, t1: string, t2: string) => '<tr><td width="46" valign="top" style="padding:0 0 16px"><div style="width:32px;height:32px;line-height:32px;border-radius:50%;background:' + (done ? '#2E7D4F' : '#790B13') + ';color:#fff;text-align:center;font-weight:700;font-size:15px;' + F + '">' + (done ? '&#10003;' : n) + '</div></td>'
+  + '<td valign="top" style="padding:0 0 16px;' + F + 'font-size:15px;line-height:1.5;color:#2b0a0d"><b>' + t1 + '</b><br><span style="color:#6b4a45">' + t2 + '</span></td></tr>';
+
+function trackingHtml(body: string, title: string, pl: Record<string, unknown>) {
+  const t = trackOf(pl)!, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
+  const hero = '<tr><td style="background:#4E070C;padding:14px 32px 30px;border-bottom:6px solid #790B13"><img src="' + SITE + '/shop/assets/tracking-banner.gif" width="576" alt="Your order is on its way" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>';
+  const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;background:#fff;border:1px solid #E3CFB0;border-radius:16px"><tr><td align="center" style="padding:24px 22px 16px">'
+    + kicker('Your tracking number' + (ref ? ' &nbsp;|&nbsp; <span style="white-space:nowrap">' + esc(ref) + '</span>' : ''))
+    + '<div style="margin:10px 0 4px;font-family:\'Courier New\',Courier,monospace;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:1px;color:#790B13;word-break:break-all">' + esc(t.num) + '</div>'
+    + '<div style="margin:0 0 18px;' + F + 'font-size:14px;color:#6b4a45">Shipped with ' + esc(t.name) + '</div>'
+    + pBtn(t.url, 'Track my order', true) + '</td></tr></table>';
+  const steps = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#F6EAD6;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:22px 24px 6px">'
+    + kicker('Where your order is') + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">'
+    + stepRow('1', true, 'Order confirmed', 'We have your order and it has been packed.')
+    + stepRow('2', true, 'Shipped', 'Your order has left our warehouse.')
+    + stepRow('3', false, 'In transit', 'Use your tracking number for live updates from ' + esc(t.name) + '.')
+    + stepRow('4', false, 'Delivered', 'Message us any time if something does not look right.')
+    + '</table></td></tr></table>';
+  const more = '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d">You can also see your tracking number any time in your account on our website.</p>'
+    + '<div style="text-align:center;margin:0 0 8px">' + pBtn(SITE + '/shop/account/', 'Open my account', false) + pBtn('https://wa.me/15026163671', 'Message us', false) + '</div>';
+  return mailShell(title + ' - your tracking number is ready.', hero, mailParas(body, /^(Tracking number|Carrier|Track here):/i) + card + steps + more);
+}
+
+function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
+  const inv = (pl.invoice || {}) as Record<string, unknown>, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
+  const when = inv.uploaded_at ? new Date(String(inv.uploaded_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
+  const amt = Number(pl.order_total) > 0 ? money(pl.order_total) : '';
+  const row = (k: string, v: string, last = false) => '<tr><td style="padding:13px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a55">' + k + '</td>'
+    + '<td align="right" style="padding:13px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + SERIF + 'font-size:18px;color:#2b0a0d">' + v + '</td></tr>';
+  const hero = '<tr><td style="background:#4E070C;padding:18px 32px 34px;border-bottom:6px solid #790B13">'
+    + '<p style="margin:0 0 10px;' + F + 'font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#D9B26A">Invoice' + (ref ? ' &nbsp;&middot;&nbsp; ' + esc(ref) : '') + '</p>'
+    + '<h1 style="margin:0;' + SERIF + 'font-size:36px;line-height:1.15;font-weight:400;color:#FFF0DC">Your invoice is ready</h1>'
+    + '<div style="width:56px;height:2px;background:#D9B26A;margin-top:18px;font-size:0;line-height:0">&nbsp;</div></td></tr>';
+  const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;background:#fff;border:1px solid #E3CFB0;border-top:3px solid #D9B26A;border-radius:6px 6px 14px 14px"><tr><td style="padding:10px 26px 6px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    + row('Order', esc(ref || 'Your order'))
+    + (when ? row('Invoice date', esc(when)) : '')
+    + (amt ? row('Amount', amt) : '')
+    + row('Status', '<span style="color:#2E7D4F">Payment received</span>', true)
+    + '</table></td></tr></table>';
+  const cta = '<div style="text-align:center;margin:0 0 6px">' + pBtn(SITE + '/shop/account/', 'Download invoice', true) + '</div>'
+    + '<p style="margin:0 0 20px;font-size:13px;line-height:1.6;text-align:center;color:#6b4a45">Sign in to your account and open Quote history to download the PDF.</p>';
+  return mailShell(title + ' - your invoice is ready to download.', hero, mailParas(body, /^(Invoice|Amount|Order):/i) + card + cta);
+}
+
 async function db(path: string, init: RequestInit = {}) {
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   return fetch(Deno.env.get('SUPABASE_URL')! + '/rest/v1/' + path, { ...init, headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...(init.headers || {}) } });
@@ -188,7 +259,7 @@ Deno.serve(async (req) => {
   const kind = String(b.kind || ''), id = String(b.id || '');
   const subject = String(b.subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
   const body = String(b.body || '').replace(/\r\n/g, '\n').trim().slice(0, 6000);
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'account'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'account', 'tracking', 'invoice'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
 
   // 3. find the customer's email in the database
   const table = kind === 'account' ? 'profiles' : kind === 'guest' ? 'guest_quotes' : 'quotes';
@@ -202,7 +273,9 @@ Deno.serve(async (req) => {
   } else {
     const pl = (rec.payload || {}) as Record<string, unknown>;
     if (pl.cancelled_at) return json({ error: 'quote is cancelled' }, 409, allow);
-    if (kind === 'quote' && rec.user_id) {
+    if (kind === 'tracking' && !trackOf(pl)) return json({ error: 'no tracking number saved' }, 409, allow);
+    if (kind === 'invoice' && !(pl.invoice && typeof pl.invoice === 'object')) return json({ error: 'no invoice uploaded' }, 409, allow);
+    if (kind !== 'guest' && rec.user_id) {
       const p = await db('profiles?id=eq.' + encodeURIComponent(String(rec.user_id)) + '&select=email').then((r) => r.json()).catch(() => null);
       if (Array.isArray(p) && p[0] && p[0].email) to = String(p[0].email).trim();
     }
@@ -215,13 +288,14 @@ Deno.serve(async (req) => {
   if (!key) return json({ error: 'not configured' }, 500, allow);
   let items: Item[] = [];
   const thumbs = new Set<number>();
-  if (kind !== 'account') {
+  if (kind === 'quote' || kind === 'guest') {
     const pl2 = (rec.payload || {}) as Record<string, unknown>;
     items = Array.isArray(pl2.items) ? (pl2.items as Item[]).filter((i) => i && typeof i === 'object') : [];
     const idx = await fetch(SITE + '/shop/assets/em/index.json').then((r) => r.json()).catch(() => []);
     if (Array.isArray(idx)) idx.forEach((n: unknown) => thumbs.add(Number(n)));
   }
-  const html = kind === 'account' ? brandedHtml(body, subject) : orderHtml(body, subject, items, thumbs);
+  const plx = (rec.payload || {}) as Record<string, unknown>;
+  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx) : kind === 'invoice' ? invoiceHtml(body, subject, plx) : orderHtml(body, subject, items, thumbs);
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -231,6 +305,8 @@ Deno.serve(async (req) => {
 
   // 5. remember that it was sent
   const at = new Date().toISOString();
+  // tracking and invoice emails are remembered by the admin page on the quote itself (payload.tracking_emailed_at / invoice_emailed_at)
+  if (kind === 'tracking' || kind === 'invoice') return json({ success: true, sent_at: at, to }, 200, allow);
   const mark = kind === 'account' ? { welcomed_at: at, welcomed_by: String(user.email || '') } : { confirmed_at: at, confirmed_by: String(user.email || '') };
   await db(table + '?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(mark) }).catch(() => null);
   return json({ success: true, confirmed_at: at, to }, 200, allow);

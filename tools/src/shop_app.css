@@ -972,3 +972,7 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 /* Units column: quantity with the unit chosen on the quote, one line per unit */
 .qu{display:block;white-space:nowrap}
 [data-page=admin] .adm-q2 .c-shop{width:12%}[data-page=admin] .adm-q2 .c-mail{width:12%}[data-page=admin] .adm-q2 .c-ref{width:10%}[data-page=admin] .adm-q2 .c-type{width:10%}[data-page=admin] .adm-q2 .c-date{width:11%}[data-page=admin] .adm-q2 .c-box{width:7%}[data-page=admin] .adm-q2 .c-tot{width:7%}[data-page=admin] .adm-q2 .c-trk{width:17%}[data-page=admin] .adm-q2 .c-st{width:9%}[data-page=admin] .adm-q2 .qt-trkb{padding:0 10px;font-size:13px}
+/* Invoice: admin drawer panel, table column widths (kept last so they win), four-tab strip */
+.qd-inv .qd-invf{margin:0 0 12px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.qd-inv .qd-invf b{font-weight:500}
+.qd-tabs{overflow-x:auto;scrollbar-width:none}.qd-tabs::-webkit-scrollbar{display:none}.qd-tabs button{flex:none;white-space:nowrap}
+[data-page=admin] .adm-q2 .c-shop{width:11%}[data-page=admin] .adm-q2 .c-mail{width:11%}[data-page=admin] .adm-q2 .c-ref{width:8%}[data-page=admin] .adm-q2 .c-type{width:9%}[data-page=admin] .adm-q2 .c-date{width:10%}[data-page=admin] .adm-q2 .c-box{width:6%}[data-page=admin] .adm-q2 .c-tot{width:8%}[data-page=admin] .adm-q2 .c-trk{width:15%}[data-page=admin] .adm-q2 .c-inv{width:9%}[data-page=admin] .adm-q2 .c-st{width:9%}

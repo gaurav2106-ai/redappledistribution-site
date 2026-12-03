@@ -975,4 +975,32 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 /* Invoice: admin drawer panel, table column widths (kept last so they win), four-tab strip */
 .qd-inv .qd-invf{margin:0 0 12px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.qd-inv .qd-invf b{font-weight:500}
 .qd-tabs{overflow-x:auto;scrollbar-width:none}.qd-tabs::-webkit-scrollbar{display:none}.qd-tabs button{flex:none;white-space:nowrap}
-[data-page=admin] .adm-q2 .c-shop{width:11%}[data-page=admin] .adm-q2 .c-mail{width:11%}[data-page=admin] .adm-q2 .c-ref{width:8%}[data-page=admin] .adm-q2 .c-type{width:9%}[data-page=admin] .adm-q2 .c-date{width:10%}[data-page=admin] .adm-q2 .c-box{width:6%}[data-page=admin] .adm-q2 .c-tot{width:8%}[data-page=admin] .adm-q2 .c-trk{width:15%}[data-page=admin] .adm-q2 .c-inv{width:9%}[data-page=admin] .adm-q2 .c-st{width:9%}
+[data-page=admin] .adm-q2 .c-shop{width:11%}[data-page=admin] .adm-q2 .c-mail{width:9%}[data-page=admin] .adm-q2 .c-ref{width:9%}[data-page=admin] .adm-q2 .c-type{width:9%}[data-page=admin] .adm-q2 .c-date{width:10%}[data-page=admin] .adm-q2 .c-box{width:6%}[data-page=admin] .adm-q2 .c-tot{width:8%}[data-page=admin] .adm-q2 .c-trk{width:15%}[data-page=admin] .adm-q2 .c-inv{width:9%}[data-page=admin] .adm-q2 .c-st{width:9%}
+/* ALIGNMENT LAYER (last on purpose): one set of sizes for admin tables, quote panel forms and buttons.
+   Controls are 44px, panel buttons are 44px, rows are 64px, long text clamps to 2 lines with the full text on hover. */
+[data-page=admin] :is(.rq-in,.rq-sel),.qd :is(.rq-in,.rq-sel){height:44px;min-height:44px;font-size:14px}
+.qd .rq-btn:not(.ib){min-height:44px;padding:0 20px;font-size:14px;white-space:nowrap}
+.qd-b .qd-btns{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.qd .rq-f{margin:0}.qd .qd-trk,.qd .qd-inv{display:grid;gap:14px}
+.qd .qd-trk-f{align-items:end}
+@media(min-width:900px){
+ [data-page=admin] .adm-acc{table-layout:fixed;width:100%}
+ [data-page=admin] .adm-acc th:nth-child(1){width:8%}[data-page=admin] .adm-acc th:nth-child(2){width:8%}[data-page=admin] .adm-acc th:nth-child(3){width:8%}[data-page=admin] .adm-acc th:nth-child(4){width:10%}[data-page=admin] .adm-acc th:nth-child(5){width:12%}[data-page=admin] .adm-acc th:nth-child(6){width:4%}[data-page=admin] .adm-acc th:nth-child(7){width:11%}[data-page=admin] .adm-acc th:nth-child(8){width:8%}[data-page=admin] .adm-acc th:nth-child(9){width:6%}[data-page=admin] .adm-acc th:nth-child(10){width:9%}[data-page=admin] .adm-acc th:nth-child(11){width:6%}[data-page=admin] .adm-acc th:nth-child(12){width:8%}
+ [data-page=admin] .adm-acc th,[data-page=admin] .adm-acc td{padding:8px 7px;text-align:left;font-size:14px;line-height:1.4;vertical-align:middle}
+ [data-page=admin] .adm-acc td{height:64px;overflow:hidden}
+ [data-page=admin] .adm-acc th{height:46px;white-space:nowrap;font-size:12px}
+ [data-page=admin] .adm-acc .adm-cl,[data-page=admin] .adm-acc td.adm-req .adm-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;word-break:normal;font-size:14px;line-height:1.4;color:inherit;min-width:0;max-width:none}
+ [data-page=admin] .adm-acc td.adm-ad,[data-page=admin] .adm-acc td.adm-req{min-width:0;max-width:none;font-size:14px;color:inherit}
+ [data-page=admin] .adm-acc td.adm-req .adm-note.open{display:block;-webkit-line-clamp:unset;line-clamp:unset}
+ [data-page=admin] .adm-acc td.adm-em{white-space:nowrap}[data-page=admin] .adm-acc td.adm-em a{display:block;overflow:hidden;text-overflow:ellipsis}
+ [data-page=admin] .adm-acc td.adm-ph,[data-page=admin] .adm-acc td.adm-dt,[data-page=admin] .adm-acc td.adm-by{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ [data-page=admin] .adm-acc td.adm-act{width:auto;white-space:nowrap;text-align:left;padding-right:7px;overflow:visible}
+ [data-page=admin] .adm-acc td.adm-act .ib+.ib{margin-left:8px!important}
+ [data-page=admin] .adm-acc th:last-child,[data-page=admin] .adm-acc td:last-child{text-align:left;padding-right:7px}
+}
+@media(max-width:899px){
+ [data-page=admin] .adm-acc td.adm-act{display:flex;align-items:center;gap:8px;justify-content:flex-start}
+ [data-page=admin] .adm-acc td.adm-act .ib+.ib{margin-left:0!important}
+ [data-page=admin] .adm-acc td.adm-req .adm-note,[data-page=admin] .adm-acc td.adm-ad{font-size:14px;color:inherit;-webkit-line-clamp:unset;line-clamp:unset}
+}
+.aa-link{padding-left:0;padding-right:0}

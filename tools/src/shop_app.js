@@ -483,7 +483,7 @@ const ibIc=n=>'<svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable=
 const ib=(ic,tip,attrs,o)=>{o=o||{};return '<button type="button" class="rq-btn'+(o.pri?'':' ghost')+' ib'+(o.cls?' '+o.cls:'')+'" '+attrs+' data-tip="'+esc(tip)+'" aria-label="'+esc(o.label||tip)+'">'+ibIc(ic)+'</button>'};
 const qType=r=>r.guest?'Guest':r.source==='agent'?'Agent':'Retailer';
 const qTypeTag=r=>'<span class="qt-type qt-'+qType(r).toLowerCase()+'">'+(r.guest?QI.user:'')+qType(r)+'</span>';
-const qStatus=r=>r.cancelled?{t:'Cancelled',c:'is-x'}:r.confirmed?{t:'Confirmed',c:'is-ok'}:{t:'New',c:'is-wait'};
+const qStatus=r=>r.cancelled?{t:'Cancelled',c:'is-x'}:(r.confirmed||r.inv)?{t:'Confirmed',c:'is-ok'}:r.trk?{t:'Shipping',c:'is-ship'}:{t:'New',c:'is-wait'};
 function qBody(){if(A.qloading&&!A.quotes)return '<p class="rq-empty">Loading quotes...</p>';if(A.qerr)return '<p class="rq-empty">'+esc(A.qerr)+'</p>';const rows=qFiltered();
  if(!rows.length)return '<p class="rq-empty">No quotes match.</p>';
  return '<div class="adm-wrap"><table class="adm-tbl adm-q2"><colgroup><col class="c-shop"><col class="c-mail"><col class="c-ref"><col class="c-type"><col class="c-date"><col class="c-box"><col class="c-tot"><col class="c-trk"><col class="c-inv"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th>Shop</th><th>Email</th><th>Quote ref</th><th>Type</th><th>Date</th><th class="num">Units</th><th class="num">Total ($)</th><th>Tracking #</th><th>Invoice</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>'

@@ -233,6 +233,36 @@ function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
   return mailShell(title + ' - your invoice is ready to download.', hero, mailParas(body, /^(Invoice|Amount|Order):/i) + card + cta);
 }
 
+function cancellationHtml(body: string, title: string, pl: Record<string, unknown>) {
+  const ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
+  const when = pl.cancelled_at ? new Date(String(pl.cancelled_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
+  const row = (k: string, v: string, last = false) => '<tr><td valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:12px;line-height:20px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a55">' + k + '</td>'
+    + '<td align="right" valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:15px;line-height:20px;font-weight:700;color:#2b0a0d">' + v + '</td></tr>';
+  const hero = '<tr><td style="background:#4E070C;padding:14px 32px 6px"><img src="' + SITE + '/shop/assets/cancel-banner.gif" width="576" alt="Order cancelled' + (ref ? ' ' + esc(ref) : '') + '" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>'
+    + '<tr><td align="center" style="background:#4E070C;padding:14px 32px 34px;border-bottom:6px solid #790B13">'
+    + '<p style="margin:0 0 10px;' + F + 'font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#D9B26A">Order update' + (ref ? ' &nbsp;&middot;&nbsp; ' + esc(ref) : '') + '</p>'
+    + '<h1 style="margin:0;' + SERIF + 'font-size:38px;line-height:1.15;font-weight:400;color:#FFF0DC">Sorry to see this one go</h1>'
+    + '<p style="margin:12px 0 0;' + SERIF + 'font-size:20px;line-height:1.4;font-style:italic;color:#D9B26A">Not this time, but next time we have you covered.</p></td></tr>';
+  const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;background:#fff;border:1px solid #E3CFB0;border-top:3px solid #D9B26A;border-radius:6px 6px 14px 14px"><tr><td style="padding:10px 26px 6px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    + row('Order', esc(ref || 'Your order'))
+    + (when ? row('Cancelled on', esc(when)) : '')
+    + row('Status', '<span style="color:#9A3B3B;font-weight:700">Cancelled</span>', true)
+    + '</table></td></tr></table>';
+  const perk = (t1: string, t2: string) => '<tr><td width="34" valign="top" style="padding:0 0 14px"><div style="width:24px;height:24px;line-height:24px;border-radius:50%;background:#790B13;color:#FFF0DC;text-align:center;font-weight:700;font-size:13px;' + F + '">&#10003;</div></td>'
+    + '<td valign="top" style="padding:0 0 14px;' + F + 'font-size:15px;line-height:1.5;color:#2b0a0d"><b>' + t1 + '</b><br><span style="color:#6b4a45">' + t2 + '</span></td></tr>';
+  const next = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#F6EAD6;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:22px 24px 6px">'
+    + '<p style="margin:0 0 14px;' + F + 'font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8a6a55">Ready when you are</p>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    + perk('Wholesale pricing built for strong margins', 'Competitive, exclusive prices so every shelf pays off.')
+    + perk('A catalog made for your store', 'Smoke shops, vape shops and convenience stores across the US.')
+    + perk('Tracked shipping to your door', 'You will always know where your order is.')
+    + '</table></td></tr></table>';
+  const cta = '<p style="margin:0 0 18px;font-size:16px;line-height:1.6;text-align:center;color:#2b0a0d"><b>Tell us what would have made it work</b> and we will build you a fresh quote.</p>'
+    + '<div style="text-align:center;margin:0 0 8px">' + pBtn(SITE + '/shop/', 'Start a new order', true) + pBtn('https://wa.me/15026163671', 'Message us', false) + '</div>';
+  return mailShell(title + ' - not this time, but next time we have you covered.', hero, mailParas(body, /^(Order|Cancelled):/i) + card + next + cta);
+}
+
 async function db(path: string, init: RequestInit = {}) {
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   return fetch(Deno.env.get('SUPABASE_URL')! + '/rest/v1/' + path, { ...init, headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...(init.headers || {}) } });
@@ -264,7 +294,7 @@ Deno.serve(async (req) => {
   const kind = String(b.kind || ''), id = String(b.id || '');
   const subject = String(b.subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
   const body = String(b.body || '').replace(/\r\n/g, '\n').trim().slice(0, 6000);
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'account', 'tracking', 'invoice'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'account', 'tracking', 'invoice', 'cancellation'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
 
   // 3. find the customer's email in the database
   const table = kind === 'account' ? 'profiles' : kind === 'guest' ? 'guest_quotes' : 'quotes';
@@ -283,7 +313,8 @@ Deno.serve(async (req) => {
     to = String(rec.email || '').trim();
   } else {
     const pl = (rec.payload || {}) as Record<string, unknown>;
-    if (pl.cancelled_at) return json({ error: 'quote is cancelled' }, 409, allow);
+    if (pl.cancelled_at && kind !== 'cancellation') return json({ error: 'quote is cancelled' }, 409, allow);
+    if (kind === 'cancellation' && !pl.cancelled_at) return json({ error: 'quote is not cancelled' }, 409, allow);
     if (kind === 'tracking' && !trackOf(pl)) return json({ error: 'no tracking number saved' }, 409, allow);
     if (kind === 'invoice' && !(pl.invoice && typeof pl.invoice === 'object')) return json({ error: 'no invoice uploaded' }, 409, allow);
     if (kind !== 'guest' && rec.user_id) {
@@ -306,7 +337,7 @@ Deno.serve(async (req) => {
     if (Array.isArray(idx)) idx.forEach((n: unknown) => thumbs.add(Number(n)));
   }
   const plx = (rec.payload || {}) as Record<string, unknown>;
-  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx) : kind === 'invoice' ? invoiceHtml(body, subject, plx) : orderHtml(body, subject, items, thumbs);
+  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx) : kind === 'invoice' ? invoiceHtml(body, subject, plx) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : orderHtml(body, subject, items, thumbs);
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -317,7 +348,7 @@ Deno.serve(async (req) => {
   // 5. remember that it was sent
   const at = new Date().toISOString();
   // tracking and invoice emails are remembered by the admin page on the quote itself (payload.tracking_emailed_at / invoice_emailed_at)
-  if (kind === 'tracking' || kind === 'invoice') return json({ success: true, sent_at: at, to }, 200, allow);
+  if (kind === 'tracking' || kind === 'invoice' || kind === 'cancellation') return json({ success: true, sent_at: at, to }, 200, allow);
   const mark = kind === 'account' ? { welcomed_at: at, welcomed_by: String(user.email || '') } : { confirmed_at: at, confirmed_by: String(user.email || '') };
   await db(table + '?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(mark) }).catch(() => null);
   return json({ success: true, confirmed_at: at, to }, 200, allow);

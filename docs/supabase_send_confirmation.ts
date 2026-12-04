@@ -233,8 +233,14 @@ function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
   return mailShell(title + ' - your invoice is ready to download.', hero, mailParas(body, /^(Invoice|Amount|Order):/i) + card + cta);
 }
 
+function returnNotice(pl: Record<string, unknown>) {
+  const t = trackOf(pl);
+  if (!t) return '';
+  return 'Your order shipped with ' + t.name + ' (tracking ' + t.num + ') before it was cancelled. Returning it to us is mandatory. Please do not accept the package. If it has already arrived, do not open or use it. Reply to this email or message us on WhatsApp at +1 (502) 616-3671 and we will arrange the return with you.';
+}
 function cancellationHtml(body: string, title: string, pl: Record<string, unknown>) {
   const ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
+  const trk = trackOf(pl);
   const when = pl.cancelled_at ? new Date(String(pl.cancelled_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
   const row = (k: string, v: string, last = false) => '<tr><td valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:12px;line-height:20px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a55">' + k + '</td>'
     + '<td align="right" valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:15px;line-height:20px;font-weight:700;color:#2b0a0d">' + v + '</td></tr>';
@@ -245,8 +251,18 @@ function cancellationHtml(body: string, title: string, pl: Record<string, unknow
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
     + row('Order', esc(ref || 'Your order'))
     + (when ? row('Cancelled on', esc(when)) : '')
+    + (trk ? row('Tracking', '<span style="color:#9a8a80;font-weight:400">' + esc(trk.name + ' ' + trk.num) + ' (cancelled order)</span>') : '')
     + row('Status', '<span style="color:#9A3B3B;font-weight:700">Cancelled</span>', true)
     + '</table></td></tr></table>';
+  const ret = trk ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#FFF4E0;border:2px solid #B3261E;border-radius:16px"><tr><td style="padding:22px 24px 8px">'
+    + '<p style="margin:0 0 8px;' + F + 'font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#B3261E;font-weight:700">Important &nbsp;&middot;&nbsp; action needed</p>'
+    + '<p style="margin:0 0 10px;' + SERIF + 'font-size:24px;line-height:1.25;color:#2b0a0d;font-weight:700">Already shipped? Please do not accept it.</p>'
+    + '<p style="margin:0 0 14px;' + F + 'font-size:15px;line-height:1.55;color:#2b0a0d">Our records show this order went out with <b>' + esc(trk.name) + '</b> (tracking <b>' + esc(trk.num) + '</b>) before it was cancelled. <b>Returning it to us is mandatory.</b></p>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    + stepRow('1', false, 'Do not accept the delivery', 'Refuse the package when the driver arrives. If it has already been delivered, leave it unopened and do not use the products.')
+    + stepRow('2', false, 'Tell us right away', 'Reply to this email or message us on WhatsApp and we will arrange the return with you.')
+    + stepRow('3', false, 'Send it back to us', 'Return the package to Red Apple Distribution as we arrange together.')
+    + '</table></td></tr></table>' : '';
   const perk = (t1: string, t2: string) => '<tr><td width="34" valign="top" style="padding:0 0 14px"><div style="width:24px;height:24px;line-height:24px;border-radius:50%;background:#790B13;color:#FFF0DC;text-align:center;font-weight:700;font-size:13px;' + F + '">&#10003;</div></td>'
     + '<td valign="top" style="padding:0 0 14px;' + F + 'font-size:15px;line-height:1.5;color:#2b0a0d"><b>' + t1 + '</b><br><span style="color:#6b4a45">' + t2 + '</span></td></tr>';
   const next = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#F6EAD6;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:22px 24px 6px">'
@@ -258,7 +274,7 @@ function cancellationHtml(body: string, title: string, pl: Record<string, unknow
     + '</table></td></tr></table>';
   const cta = '<p style="margin:0 0 18px;font-size:16px;line-height:1.6;text-align:center;color:#2b0a0d"><b>Tell us what would have made it work</b> and we will build you a fresh quote.</p>'
     + '<div style="text-align:center;margin:0 0 8px">' + pBtn(SITE + '/shop/', 'Start a new order', true) + pBtn('https://wa.me/15026163671', 'Message us', false) + '</div>';
-  return mailShell(title + ' - not this time, but next time we have you covered.', hero, mailParas(body, /^(Order|Cancelled):/i) + card + next + cta);
+  return mailShell(trk ? title + ' - your order shipped, please do not accept the package.' : title + ' - not this time, but next time we have you covered.', hero, mailParas(body, /^(Order|Cancelled):/i) + card + ret + next + cta);
 }
 
 async function db(path: string, init: RequestInit = {}) {
@@ -339,7 +355,7 @@ Deno.serve(async (req) => {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: kind === 'account' ? brandedText(body) : body }),
+    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: kind === 'account' ? brandedText(body) : kind === 'cancellation' && returnNotice(plx) ? body + '\n\nIMPORTANT: ' + returnNotice(plx) : body }),
   });
   if (!r.ok) return json({ error: 'send failed' }, 502, allow);
 

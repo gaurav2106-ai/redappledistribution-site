@@ -238,11 +238,9 @@ function cancellationHtml(body: string, title: string, pl: Record<string, unknow
   const when = pl.cancelled_at ? new Date(String(pl.cancelled_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
   const row = (k: string, v: string, last = false) => '<tr><td valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:12px;line-height:20px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a55">' + k + '</td>'
     + '<td align="right" valign="middle" style="padding:14px 0;' + (last ? '' : 'border-bottom:1px solid #EFE3CE;') + F + 'font-size:15px;line-height:20px;font-weight:700;color:#2b0a0d">' + v + '</td></tr>';
-  const hero = '<tr><td style="background:#4E070C;padding:14px 32px 6px"><img src="' + SITE + '/shop/assets/cancel-banner.gif" width="576" alt="Order cancelled' + (ref ? ' ' + esc(ref) : '') + '" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>'
-    + '<tr><td align="center" style="background:#4E070C;padding:14px 32px 34px;border-bottom:6px solid #790B13">'
-    + '<p style="margin:0 0 10px;' + F + 'font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#D9B26A">Order update' + (ref ? ' &nbsp;&middot;&nbsp; ' + esc(ref) : '') + '</p>'
-    + '<h1 style="margin:0;' + SERIF + 'font-size:38px;line-height:1.15;font-weight:400;color:#FFF0DC">Sorry to see this one go</h1>'
-    + '<p style="margin:12px 0 0;' + SERIF + 'font-size:20px;line-height:1.4;font-style:italic;color:#D9B26A">Not this time, but next time we have you covered.</p></td></tr>';
+  const hero = '<tr><td style="background:#4E070C;padding:14px 32px 6px"><img src="' + SITE + '/shop/assets/cancel-banner.gif" width="576" alt="Sorry to see this one go. Not this time, but next time we have you covered." style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>'
+    + '<tr><td align="center" style="background:#4E070C;padding:6px 32px 26px;border-bottom:6px solid #790B13">'
+    + '<p style="margin:0;' + F + 'font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#D9B26A">Order update' + (ref ? ' &nbsp;&middot;&nbsp; ' + esc(ref) : '') + '</p></td></tr>';
   const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;background:#fff;border:1px solid #E3CFB0;border-top:3px solid #D9B26A;border-radius:6px 6px 14px 14px"><tr><td style="padding:10px 26px 6px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
     + row('Order', esc(ref || 'Your order'))

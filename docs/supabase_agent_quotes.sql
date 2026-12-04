@@ -38,3 +38,44 @@ create policy quotes_insert_own on public.quotes for insert to authenticated wit
 revoke all on public.admin_emails, public.carts, public.profiles, public.quotes from anon;
 revoke execute on function public.is_admin(), public.is_owner(), public.guard_profile_status(), public.guard_quote_fields(), public.handle_new_user() from anon, public;
 grant execute on function public.is_admin(), public.is_owner() to authenticated;
+
+-- ============================================================================
+-- Quote privacy (run once; safe to repeat). Owners (Gaurav, Sapna, sales@) see and edit every quote.
+-- Other staff (agents) see and edit only the quotes they added themselves (payload.created_by = their login email).
+-- Website and guest quotes are visible to owners only. Retailers still see their own quotes.
+-- To undo: re-create the policies with using (public.is_admin()) and check (public.is_admin()).
+-- ============================================================================
+begin;
+
+drop policy if exists quotes_admin_select on public.quotes;
+create policy quotes_admin_select on public.quotes for select to authenticated
+  using (public.is_admin() and (public.is_owner() or lower(coalesce(payload ->> 'created_by','')) = lower(coalesce(auth.jwt() ->> 'email',''))));
+
+drop policy if exists quotes_admin_update on public.quotes;
+drop policy if exists "Admins can update quotes" on public.quotes;
+create policy quotes_admin_update on public.quotes for update to authenticated
+  using (public.is_admin() and (public.is_owner() or lower(coalesce(payload ->> 'created_by','')) = lower(coalesce(auth.jwt() ->> 'email',''))))
+  with check (public.is_admin() and (public.is_owner() or lower(coalesce(payload ->> 'created_by','')) = lower(coalesce(auth.jwt() ->> 'email',''))));
+
+drop policy if exists "Admins can insert quotes for any retailer" on public.quotes;
+create policy "Admins can insert quotes for any retailer" on public.quotes for insert to authenticated
+  with check (public.is_admin() and (public.is_owner() or lower(coalesce(payload ->> 'created_by','')) = lower(coalesce(auth.jwt() ->> 'email',''))));
+
+drop policy if exists guest_quotes_admin_select on public.guest_quotes;
+create policy guest_quotes_admin_select on public.guest_quotes for select to authenticated using (public.is_admin() and public.is_owner());
+drop policy if exists guest_quotes_admin_update on public.guest_quotes;
+create policy guest_quotes_admin_update on public.guest_quotes for update to authenticated
+  using (public.is_admin() and public.is_owner()) with check (public.is_admin() and public.is_owner());
+
+-- Invoice PDFs: owners reach every file; agents only files that belong to a quote they can see (the sub-select runs under their own quote access).
+drop policy if exists "invoices admin all" on storage.objects;
+create policy "invoices admin all" on storage.objects for all to authenticated
+  using (bucket_id = 'invoices' and public.is_admin() and (public.is_owner()
+    or exists (select 1 from public.quotes q where q.id::text = substring(name from '^[^/]+/([0-9a-fA-F-]{36})'))))
+  with check (bucket_id = 'invoices' and public.is_admin() and (public.is_owner()
+    or exists (select 1 from public.quotes q where q.id::text = substring(name from '^[^/]+/([0-9a-fA-F-]{36})'))));
+
+commit;
+
+-- Check: lists the policies now in place.
+select tablename, policyname, cmd from pg_policies where (schemaname = 'public' and tablename in ('quotes','guest_quotes')) or (schemaname = 'storage' and policyname like 'invoices%') order by 1, 2;

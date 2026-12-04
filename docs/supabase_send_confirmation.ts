@@ -236,7 +236,7 @@ function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
 function returnNotice(pl: Record<string, unknown>) {
   const t = trackOf(pl);
   if (!t) return '';
-  return 'Your order shipped with ' + t.name + ' (tracking ' + t.num + ') before it was cancelled. Returning it to us is mandatory. Please do not accept the package. If it has already arrived, do not open or use it. Reply to this email or message us on WhatsApp at +1 (502) 616-3671 and we will arrange the return with you.';
+  return 'Your order shipped with ' + t.name + ' (tracking ' + t.num + ') before it was cancelled. You must return the product to us. Please do not accept the package: refuse it at the time of delivery, or if it has already been delivered, do not open or use it and send it back with the same carrier (' + t.name + '). Reply to this email or message us on WhatsApp at +1 (502) 616-3671 so we can confirm the return with you.';
 }
 function cancellationHtml(body: string, title: string, pl: Record<string, unknown>) {
   const ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
@@ -256,12 +256,12 @@ function cancellationHtml(body: string, title: string, pl: Record<string, unknow
     + '</table></td></tr></table>';
   const ret = trk ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#FFF4E0;border:2px solid #B3261E;border-radius:16px"><tr><td style="padding:22px 24px 8px">'
     + '<p style="margin:0 0 8px;' + F + 'font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#B3261E;font-weight:700">Important &nbsp;&middot;&nbsp; action needed</p>'
-    + '<p style="margin:0 0 10px;' + SERIF + 'font-size:24px;line-height:1.25;color:#2b0a0d;font-weight:700">Already shipped? Please do not accept it.</p>'
-    + '<p style="margin:0 0 14px;' + F + 'font-size:15px;line-height:1.55;color:#2b0a0d">Our records show this order went out with <b>' + esc(trk.name) + '</b> (tracking <b>' + esc(trk.num) + '</b>) before it was cancelled. <b>Returning it to us is mandatory.</b></p>'
+    + '<p style="margin:0 0 10px;' + SERIF + 'font-size:24px;line-height:1.25;color:#2b0a0d;font-weight:700">Already shipped? It must come back to us.</p>'
+    + '<p style="margin:0 0 14px;' + F + 'font-size:15px;line-height:1.55;color:#2b0a0d">Our records show this order went out with <b>' + esc(trk.name) + '</b> (tracking <b>' + esc(trk.num) + '</b>) before it was cancelled. <b>You must return the product to us.</b> Please do not accept the package. Refuse it at the time of delivery, or if it has already been delivered, send it back with the same carrier (' + esc(trk.name) + ').</p>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
-    + stepRow('1', false, 'Do not accept the delivery', 'Refuse the package when the driver arrives. If it has already been delivered, leave it unopened and do not use the products.')
-    + stepRow('2', false, 'Tell us right away', 'Reply to this email or message us on WhatsApp and we will arrange the return with you.')
-    + stepRow('3', false, 'Send it back to us', 'Return the package to Red Apple Distribution as we arrange together.')
+    + stepRow('1', false, 'Refuse it at delivery', 'When the ' + esc(trk.name) + ' driver arrives, deny the package so it is sent straight back to us.')
+    + stepRow('2', false, 'Already delivered? Return it', 'Do not open or use the products. Hand the package back to ' + esc(trk.name) + ', the same carrier, to ship it back to us.')
+    + stepRow('3', false, 'Tell us right away', 'Reply to this email or message us on WhatsApp so we can confirm the return with you.')
     + '</table></td></tr></table>' : '';
   const perk = (t1: string, t2: string) => '<tr><td width="34" valign="top" style="padding:0 0 14px"><div style="width:24px;height:24px;line-height:24px;border-radius:50%;background:#790B13;color:#FFF0DC;text-align:center;font-weight:700;font-size:13px;' + F + '">&#10003;</div></td>'
     + '<td valign="top" style="padding:0 0 14px;' + F + 'font-size:15px;line-height:1.5;color:#2b0a0d"><b>' + t1 + '</b><br><span style="color:#6b4a45">' + t2 + '</span></td></tr>';

@@ -254,6 +254,9 @@ Deno.serve(async (req) => {
   const user = await who.json();
   const adm = await fetch(base + '/rest/v1/rpc/is_admin', { method: 'POST', headers: { apikey, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: '{}' });
   if (!adm.ok || (await adm.json()) !== true) return json({ error: 'permission denied' }, 403, allow);
+  // owners (Gaurav, Sapna, sales@) may email anyone; other staff only about quotes they added themselves
+  const own = await fetch(base + '/rest/v1/rpc/is_owner', { method: 'POST', headers: { apikey, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: '{}' });
+  const isOwner = own.ok && (await own.json()) === true;
 
   // 2. read the request
   let b: Record<string, unknown>;
@@ -265,7 +268,13 @@ Deno.serve(async (req) => {
 
   // 3. find the customer's email in the database
   const table = kind === 'account' ? 'profiles' : kind === 'guest' ? 'guest_quotes' : 'quotes';
-  const rows = await db(table + '?id=eq.' + id + '&select=*').then((r) => r.json()).catch(() => null);
+  // non-owners never touch accounts or website/guest quotes
+  if (!isOwner && (kind === 'account' || kind === 'guest')) return json({ error: 'permission denied' }, 403, allow);
+  // owners read with full access; agents read with their own login, so the database only returns quotes they added
+  const rows = await (isOwner
+    ? db(table + '?id=eq.' + id + '&select=*')
+    : fetch(base + '/rest/v1/' + table + '?id=eq.' + id + '&select=*', { headers: { apikey, Authorization: 'Bearer ' + jwt } })
+  ).then((r) => r.json()).catch(() => null);
   const rec = Array.isArray(rows) ? rows[0] : null;
   if (!rec) return json({ error: (kind === 'account' ? 'account' : 'quote') + ' not found' }, 404, allow);
   if (kind === 'account' && rec.status !== 'approved') return json({ error: 'account is not approved' }, 409, allow);

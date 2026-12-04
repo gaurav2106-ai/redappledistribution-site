@@ -79,3 +79,13 @@ commit;
 
 -- Check: lists the policies now in place.
 select tablename, policyname, cmd from pg_policies where (schemaname = 'public' and tablename in ('quotes','guest_quotes')) or (schemaname = 'storage' and policyname like 'invoices%') order by 1, 2;
+
+-- ============================================================================
+-- Function lock-down (run once; already applied). Trigger helpers do not need public execute rights.
+-- Kept open on purpose: is_admin / is_owner (signed-in users, used by the policies) and get_quote_summary (shared quote links).
+-- To undo one: grant execute on function public.<name>() to authenticated;
+-- ============================================================================
+revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+revoke execute on function public.guard_profile_status() from public, anon, authenticated;
+revoke execute on function public.guard_quote_fields() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;

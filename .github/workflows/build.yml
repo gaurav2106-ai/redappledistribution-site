@@ -1,0 +1,59 @@
+name: Build site
+
+# Edit the sources in tools/src (and shop/data.js), push to main, and this builds the
+# minified files and the pre-rendered shop pages, then commits them back to main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/src/**'
+      - 'tools/*.py'
+      - 'tools/minify.sh'
+      - 'shop/data.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install esbuild
+        run: npm install --prefix /tmp/mini esbuild@0.21.5
+
+      - name: Minify assets
+        run: E=/tmp/mini/node_modules/.bin/esbuild sh tools/minify.sh
+
+      - name: Pre-render shop pages
+        # build_shop.py exits non-zero after its size warning but still writes every page
+        run: python3 tools/build_shop.py || true
+
+      - name: Check the built script
+        run: |
+          node --check shop/app.js
+          test -s shop/app.css
+          test -s shop/index.html
+
+      - name: Commit the built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed after the build."
+          else
+            git commit -m "Build site from tools/src"
+            git pull --rebase origin main
+            git push origin main
+          fi

@@ -103,6 +103,16 @@ async function raw(path,o){o=o||{};const h=Object.assign({apikey:AUTHC.anonKey,'
  let j=null;const t=await r.text();try{j=t?JSON.parse(t):null}catch(e){}
  if(!r.ok){const m=(j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status);throw new AErr(String(m),String((j&&(j.error_code||j.code))||''),r.status)}
  return j}
+// ---- bot check (Cloudflare Turnstile). Leave TS_KEY empty to keep it off; paste the public site key to switch it on.
+const TS_KEY='';
+let tsLoad=null;
+function tsToken(){if(!TS_KEY)return Promise.resolve(undefined);
+ if(!tsLoad)tsLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=res;s.onerror=()=>{tsLoad=null;rej(new AErr('network','network',0))};document.head.appendChild(s)});
+ return tsLoad.then(()=>new Promise((res,rej)=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999';document.body.appendChild(d);let id;
+  const done=(f,v)=>{try{window.turnstile.remove(id)}catch(e){}d.remove();f(v)};
+  const fail=()=>done(rej,new AErr('We could not verify you are human. Please try again.','captcha_failed',400));
+  id=window.turnstile.render(d,{sitekey:TS_KEY,appearance:'interaction-only',callback:t=>done(res,t),'error-callback':fail,'timeout-callback':fail})}))}
+async function withCaptcha(body){const t=await tsToken();if(t)body.gotrue_meta_security={captcha_token:t};return body}
 let refreshing=null;
 function refreshSess(){if(refreshing)return refreshing;const s=SESS;refreshing=(async()=>{try{const j=await raw('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}});setSession(j);return true}catch(e){if(e.status>=400&&e.status<500){saveSess(null);PROF=null;acctNav()}return false}finally{refreshing=null}})();return refreshing}
 async function tok(){if(!SESS)throw new AErr('signed out','signed_out',401);if(SESS.expires_at-nowS()<60){const ok=await refreshSess();if(!SESS)throw new AErr('signed out','signed_out',401);if(!ok)throw new AErr('network','network',0)}return SESS.access_token}
@@ -110,11 +120,11 @@ async function authed(path,o){o=o||{};const t=await tok();try{return await raw(p
 const PF=['name','shop','phone','whatsapp','state','requirements','payment_pref','address'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{r[k]=o[k]==null?'':o[k]});return r};
 const remoteB={
- async createAccountFor(email,password,data){await raw('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:{email,password,data}});return{ok:true}},
- async signUp(email,password,data){const j=await raw('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:{email,password,data}});if(j&&j.access_token&&j.user){setSession(j);return{ok:true}}return{ok:true,confirm:true}},
- async signIn(email,password){const j=await raw('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});setSession(j)},
+ async createAccountFor(email,password,data){await raw('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:await withCaptcha({email,password,data})});return{ok:true}},
+ async signUp(email,password,data){const j=await raw('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:await withCaptcha({email,password,data})});if(j&&j.access_token&&j.user){setSession(j);return{ok:true}}return{ok:true,confirm:true}},
+ async signIn(email,password){const j=await raw('/auth/v1/token?grant_type=password',{method:'POST',body:await withCaptcha({email,password})});setSession(j)},
  async signOut(){try{if(SESS)await raw('/auth/v1/logout',{method:'POST',token:SESS.access_token})}catch(e){}},
- async recover(email){await raw('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:{email}})},
+ async recover(email){await raw('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:await withCaptcha({email})})},
  async setPassword(password,token){return raw('/auth/v1/user',{method:'PUT',token,body:{password}})},
  async resend(email){await raw('/auth/v1/resend?redirect_to='+encodeURIComponent(location.origin+'/shop/account/signin'),{method:'POST',body:{type:'signup',email}})},
  async userFromToken(token){const u=await raw('/auth/v1/user',{token});return{id:u.id,email:String(u.email||'').toLowerCase()}},

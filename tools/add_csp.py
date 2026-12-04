@@ -12,12 +12,12 @@ def policy(hashes):
     h = ' '.join("'sha256-%s'" % x for x in sorted(hashes))
     return '; '.join([
         "default-src 'self'",
-        "script-src 'self' %s https://cdn.onesignal.com https://*.onesignal.com" % h,
+        "script-src 'self' %s https://cdn.onesignal.com https://*.onesignal.com https://challenges.cloudflare.com" % h,
         "style-src 'self' 'unsafe-inline' https://*.onesignal.com",
         "font-src 'self' data:",
         "img-src 'self' data: https:",
-        "connect-src 'self' https://qdqioorsppkinjjyvata.supabase.co https://formspree.io https://*.onesignal.com",
-        "frame-src https://*.onesignal.com",
+        "connect-src 'self' https://qdqioorsppkinjjyvata.supabase.co https://formspree.io https://*.onesignal.com https://challenges.cloudflare.com",
+        "frame-src https://*.onesignal.com https://challenges.cloudflare.com",
         "worker-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",

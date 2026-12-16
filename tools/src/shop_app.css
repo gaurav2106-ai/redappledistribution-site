@@ -1052,3 +1052,11 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qd-rm{padding:6px 8px!important;min-height:0!important;font-size:12px!important}
 .qd-lic{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.qd-lic{grid-template-columns:1fr}}
+[data-page=admin] .adm-q2 .c-shop{width:7%}[data-page=admin] .adm-q2 .c-mail{width:5%}[data-page=admin] .adm-q2 .c-ref{width:6%}[data-page=admin] .adm-q2 .c-type{width:7%}[data-page=admin] .adm-q2 .c-date{width:7%}[data-page=admin] .adm-q2 .c-box{width:5%}[data-page=admin] .adm-q2 .c-tot{width:6%}[data-page=admin] .adm-q2 .c-trk{width:10%}[data-page=admin] .adm-q2 .c-inv{width:8%}[data-page=admin] .adm-q2 .c-pay{width:8%}[data-page=admin] .adm-q2 .c-del{width:9%}[data-page=admin] .adm-q2 .c-lic{width:12%}[data-page=admin] .adm-q2 .c-st{width:6%}[data-page=admin] .adm-q2 .c-lic .qt-trkb,[data-page=admin] .adm-q2 td.qt-trk .qt-trkb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qdoc-bg{position:fixed;inset:0;z-index:9100;background:rgba(20,0,3,.6);display:grid;place-items:center;padding:16px}
+.qdoc{width:min(560px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:linear-gradient(165deg,#6d0b13,#3d060b);border:1px solid rgba(255,240,220,.28);border-radius:16px;box-shadow:0 24px 60px rgba(20,0,3,.5);color:#FFF0DC}
+.qdoc-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid rgba(255,240,220,.18)}
+.qdoc-hd div{display:grid;gap:2px;min-width:0}.qdoc-hd span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}.qdoc-hd b{font-weight:500;font-size:20px;overflow-wrap:anywhere}
+.qdoc-b{padding:20px 22px;overflow:auto;overscroll-behavior:contain}
+.qdoc .qd-inv{display:grid;gap:14px}.qdoc .qd-btns{display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}.qdoc .qd-sh{margin-top:0}.qdoc .qd-invf{margin:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.qdoc .qd-invf b{font-weight:500}
+.qdoc .qd-dl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0}.qdoc .qd-dl dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}.qdoc .qd-dl dd{margin:2px 0 0}

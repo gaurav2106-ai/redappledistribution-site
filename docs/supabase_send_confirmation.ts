@@ -1,6 +1,7 @@
 // Supabase Edge Function: send-confirmation
 // Lets signed-in Red Apple admins email an order confirmation to the customer of a quote (Admin > Quotes),
-// or a branded welcome email to an approved retailer account (Admin > Accounts, kind 'account').
+// a branded welcome email to an approved retailer account (Admin > Accounts, kind 'account'),
+// or the branded "Quote received" email to a guest who requested a quote without an account (Admin > Quotes, kind 'received').
 // Secret: RESEND_API_KEY (already set for send-lead). Verify JWT: OFF (the function checks the token and is_admin() itself).
 // Safety: admin only; the recipient is read from the database record, never from the request; subject and body are capped.
 const FROM = 'Red Apple Distribution <quotes@mail.redappledistribution.com>';
@@ -209,6 +210,52 @@ function trackingHtml(body: string, title: string, pl: Record<string, unknown>) 
   return mailShell(title + ' - your tracking number is ready.', hero, mailParas(body, /^(Tracking number|Carrier|Track here):/i) + card + steps + more);
 }
 
+// "Quote received" email for guest quote requests (kind 'received'): same layout as the automatic email sent by send-lead.
+function contactHow(pl: Record<string, unknown>) {
+  const pref = String(pl.preferred_contact || '').toLowerCase(), num = String(pl.whatsapp || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 30), mail = String(pl.email || '').trim();
+  if (pref.includes('whatsapp')) return 'on WhatsApp' + (num ? ' at ' + num : '');
+  if (pref.includes('phone') || pref.includes('call')) return 'by phone call' + (num ? ' at ' + num : '');
+  if (pref.includes('email')) return 'by email at ' + mail;
+  return 'using the contact details you gave us';
+}
+function receivedHtml(body: string, title: string, items: Item[], thumbs: Set<number>, pl: Record<string, unknown>) {
+  const ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
+  const hero = '<tr><td style="background:#4E070C;padding:14px 32px 30px;border-bottom:6px solid #790B13"><img src="' + SITE + '/shop/assets/guest-banner.gif" width="576" alt="Quote received' + (ref ? ' ' + esc(ref) : '') + '" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>';
+  const shown = items.slice(0, 8), more = items.length - shown.length;
+  const row = (it: Item) => {
+    const o = it as Record<string, unknown>, name = String(o.display_name || o.product || 'Item').slice(0, 120), flavor = String(o.flavor || '').slice(0, 80);
+    const qn = String(o.quantity ?? '').slice(0, 12), qty = qn ? qn + ' ' + String(o.unit || 'Box').slice(0, 20) : '';
+    const id = Number(o.id) > 0 ? Number(o.id) : 0;
+    const img = id && thumbs.has(id)
+      ? '<img src="' + SITE + '/shop/assets/em/' + id + '.jpg" width="64" height="64" alt="" style="display:block;border:1px solid #E3CFB0;border-radius:12px;background:#fff">'
+      : '<div style="width:64px;height:64px;line-height:64px;border-radius:12px;background:#F6EAD6;border:1px solid #E3CFB0;text-align:center;' + SERIF + 'font-size:26px;font-weight:700;color:#790B13">' + esc(name.charAt(0).toUpperCase() || 'R') + '</div>';
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #F0E3CE"><tr><td width="80" valign="top" style="padding:12px 0">' + img + '</td>'
+      + '<td valign="top" style="padding:12px 4px;' + F + 'color:#2b0a0d"><div style="font-size:15px;line-height:1.35;font-weight:700">' + esc(name) + '</div>'
+      + (flavor ? '<div style="font-size:13px;color:#6b4a45;margin-top:2px">' + esc(flavor) + '</div>' : '')
+      + (qty ? '<div style="font-size:14px;margin-top:5px;color:#790B13;font-weight:700">' + esc(qty) + '</div>' : '') + '</td></tr></table>';
+  };
+  const card = shown.length
+    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;background:#fff;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:18px 22px 10px">'
+      + kicker('Your request' + (ref ? ' &nbsp;|&nbsp; <span style="white-space:nowrap">' + esc(ref) + '</span>' : '')) + shown.map(row).join('')
+      + (more > 0 ? '<p style="margin:6px 0 8px;' + F + 'font-size:14px;color:#6b4a45">and ' + more + ' more item' + (more === 1 ? '' : 's') + '</p>' : '') + '</td></tr></table>'
+    : '';
+  const steps = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#F6EAD6;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:22px 24px 6px">'
+    + kicker('What happens next') + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">'
+    + stepRow('1', true, 'Request received', 'Your quote request is in and our team has it.')
+    + stepRow('2', false, 'We prepare your pricing', 'We check availability for your state and build your quote.')
+    + stepRow('3', false, 'We reach out to you', 'Someone from our team will contact you ' + esc(contactHow(pl)) + ', just as you asked.')
+    + '</table></td></tr></table>';
+  const perks = ['See all your quotes and order status in one place', 'Keep a saved cart so reordering takes a minute', 'Track your shipments any time', 'Your details are filled in the next time you ask for a quote'];
+  const acct = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;background:#790B13;border-radius:16px"><tr><td style="padding:26px 26px 14px;text-align:center">'
+    + '<p style="margin:0 0 4px;' + F + 'font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#F0B9A4;font-weight:700">While you wait</p>'
+    + '<h2 style="margin:0 0 12px;' + SERIF + 'font-size:26px;line-height:1.2;color:#FFF0DC">Create your free account</h2>'
+    + '<p style="margin:0 auto 14px;max-width:460px;' + F + 'font-size:15px;line-height:1.6;color:#FFF0DC">It takes about a minute, and it makes ordering from us faster.</p>'
+    + '<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 18px;text-align:left">' + perks.map((x) => '<tr><td valign="top" style="padding:0 10px 7px 0;' + F + 'font-size:15px;color:#FFF0DC">&#10003;</td><td style="padding:0 0 7px;' + F + 'font-size:15px;line-height:1.45;color:#FFF0DC">' + esc(x) + '</td></tr>').join('') + '</table>'
+    + '<a href="' + SITE + '/shop/account/signup" style="display:inline-block;padding:15px 32px;border-radius:999px;background:#FFF0DC;color:#790B13;font-weight:700;font-size:16px;text-decoration:none;' + F + '">Create my account</a></td></tr></table>';
+  const more2 = '<div style="text-align:center;margin:20px 0 8px">' + pBtn('https://wa.me/15026163671', 'Message us', false) + pBtn(SITE + '/shop/', 'Keep browsing', false) + '</div>';
+  return mailShell(title + ' - we have your quote request.', hero, mailParas(body, /^(Your request|Quote received):/i) + card + steps + acct + more2);
+}
+
 function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
   const inv = (pl.invoice || {}) as Record<string, unknown>, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
   const when = inv.uploaded_at ? new Date(String(inv.uploaded_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
@@ -308,12 +355,12 @@ Deno.serve(async (req) => {
   const kind = String(b.kind || ''), id = String(b.id || '');
   const subject = String(b.subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
   const body = String(b.body || '').replace(/\r\n/g, '\n').trim().slice(0, 6000);
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'account', 'tracking', 'invoice', 'cancellation'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'received', 'account', 'tracking', 'invoice', 'cancellation'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
 
   // 3. find the customer's email in the database
-  const table = kind === 'account' ? 'profiles' : kind === 'guest' ? 'guest_quotes' : 'quotes';
+  const table = kind === 'account' ? 'profiles' : kind === 'guest' || kind === 'received' ? 'guest_quotes' : 'quotes';
   // non-owners never touch accounts or website/guest quotes
-  if (!isOwner && (kind === 'account' || kind === 'guest')) return json({ error: 'permission denied' }, 403, allow);
+  if (!isOwner && (kind === 'account' || kind === 'guest' || kind === 'received')) return json({ error: 'permission denied' }, 403, allow);
   // owners read with full access; agents read with their own login, so the database only returns quotes they added
   const rows = await (isOwner
     ? db(table + '?id=eq.' + id + '&select=*')
@@ -331,7 +378,7 @@ Deno.serve(async (req) => {
     if (kind === 'cancellation' && !pl.cancelled_at) return json({ error: 'quote is not cancelled' }, 409, allow);
     if (kind === 'tracking' && !trackOf(pl)) return json({ error: 'no tracking number saved' }, 409, allow);
     if (kind === 'invoice' && !(pl.invoice && typeof pl.invoice === 'object')) return json({ error: 'no invoice uploaded' }, 409, allow);
-    if (kind !== 'guest' && rec.user_id) {
+    if (kind !== 'guest' && kind !== 'received' && rec.user_id) {
       const p = await db('profiles?id=eq.' + encodeURIComponent(String(rec.user_id)) + '&select=email').then((r) => r.json()).catch(() => null);
       if (Array.isArray(p) && p[0] && p[0].email) to = String(p[0].email).trim();
     }
@@ -344,18 +391,18 @@ Deno.serve(async (req) => {
   if (!key) return json({ error: 'not configured' }, 500, allow);
   let items: Item[] = [];
   const thumbs = new Set<number>();
-  if (kind === 'quote' || kind === 'guest') {
+  if (kind === 'quote' || kind === 'guest' || kind === 'received') {
     const pl2 = (rec.payload || {}) as Record<string, unknown>;
     items = Array.isArray(pl2.items) ? (pl2.items as Item[]).filter((i) => i && typeof i === 'object') : [];
     const idx = await fetch(SITE + '/shop/assets/em/index.json').then((r) => r.json()).catch(() => []);
     if (Array.isArray(idx)) idx.forEach((n: unknown) => thumbs.add(Number(n)));
   }
   const plx = (rec.payload || {}) as Record<string, unknown>;
-  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx) : kind === 'invoice' ? invoiceHtml(body, subject, plx) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : orderHtml(body, subject, items, thumbs);
+  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx) : kind === 'invoice' ? invoiceHtml(body, subject, plx) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : kind === 'received' ? receivedHtml(body, subject, items, thumbs, plx) : orderHtml(body, subject, items, thumbs);
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: kind === 'account' ? brandedText(body) : kind === 'cancellation' && returnNotice(plx) ? body + '\n\nIMPORTANT: ' + returnNotice(plx) : body }),
+    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: kind === 'account' ? brandedText(body) : kind === 'received' ? body + '\n\nCreate your free account: ' + SITE + '/shop/account/signup' : kind === 'cancellation' && returnNotice(plx) ? body + '\n\nIMPORTANT: ' + returnNotice(plx) : body }),
   });
   if (!r.ok) return json({ error: 'send failed' }, 502, allow);
 
@@ -363,6 +410,11 @@ Deno.serve(async (req) => {
   const at = new Date().toISOString();
   // tracking and invoice emails are remembered by the admin page on the quote itself (payload.tracking_emailed_at / invoice_emailed_at)
   if (kind === 'tracking' || kind === 'invoice' || kind === 'cancellation') return json({ success: true, sent_at: at, to }, 200, allow);
+  // the guest 'quote received' email is remembered inside the guest quote itself (payload.received_emailed_at)
+  if (kind === 'received') {
+    await db(table + '?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ payload: { ...plx, received_emailed_at: at, received_emailed_by: String(user.email || '') } }) }).catch(() => null);
+    return json({ success: true, sent_at: at, to }, 200, allow);
+  }
   const mark = kind === 'account' ? { welcomed_at: at, welcomed_by: String(user.email || '') } : { confirmed_at: at, confirmed_by: String(user.email || '') };
   await db(table + '?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(mark) }).catch(() => null);
   return json({ success: true, confirmed_at: at, to }, 200, allow);

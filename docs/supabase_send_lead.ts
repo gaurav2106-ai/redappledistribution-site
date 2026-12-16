@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
   }
 
   // keep a copy of guest quote requests (visitors who are not signed in) so staff can see them in Admin > Quotes
-  let welcomeGuest = false;
+  let welcomeGuest = false, guestRowId = '';
   if (type === 'quote' && !body.account) {
     try {
       // one welcome email per address per hour (a double click or a second quote right away does not email them twice)
@@ -188,11 +188,12 @@ Deno.serve(async (req) => {
       const copy: Record<string, unknown> = {};
       for (const k of Object.keys(body)) if (!k.startsWith('_')) copy[k] = body[k];
       const boxes = Number(body.total_boxes);
-      await db('guest_quotes', {
+      const ins = await db('guest_quotes', {
         method: 'POST',
-        headers: { Prefer: 'return=minimal' },
+        headers: { Prefer: 'return=representation' },
         body: JSON.stringify({ ref: String(body.ref || '').slice(0, 40), total_boxes: Number.isFinite(boxes) ? boxes : 0, payload: copy }),
-      });
+      }).then((r) => r.json());
+      if (Array.isArray(ins) && ins[0] && ins[0].id) guestRowId = String(ins[0].id);
     } catch { /* never block the email */ }
   }
 
@@ -226,11 +227,17 @@ Deno.serve(async (req) => {
   if (welcomeGuest && EMAIL_RE.test(email)) {
     try {
       const g = await guestWelcome(body);
-      await fetch('https://api.resend.com/emails', {
+      const w = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: GUEST_FROM, to: [email], reply_to: TO, subject: g.subject, html: g.html, text: g.text }),
       });
+      // remember it on the guest quote so Admin > Quotes shows "Quote received email sent"
+      if (w.ok && guestRowId) {
+        const keep: Record<string, unknown> = {};
+        for (const k of Object.keys(body)) if (!k.startsWith('_')) keep[k] = body[k];
+        await db('guest_quotes?id=eq.' + guestRowId, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ payload: { ...keep, received_emailed_at: new Date().toISOString(), received_emailed_by: 'automatic' } }) }).catch(() => null);
+      }
     } catch { /* the lead already reached sales; never fail the visitor over the welcome email */ }
   }
   return json({ success: true }, 200, allow);

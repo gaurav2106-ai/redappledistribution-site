@@ -1042,3 +1042,13 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
  [data-page=admin] .adm-acc td.xp-open{height:auto;vertical-align:top}
  [data-page=admin] .adm-acc td.xp-open,[data-page=admin] .adm-acc td.xp-open *{white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;word-break:normal}
 }
+/* Quote documents: proof of payment, delivery photos, license IDs */
+.qd-ph1{display:flex;gap:14px;align-items:center}.qd-ph1 .qd-invf{margin:0}
+.qd-ph{position:relative;width:96px;height:96px;flex:none;padding:0;border:1px solid #E3CFB0;border-radius:10px;overflow:hidden;background:#FFF8EC;cursor:pointer;display:grid;place-items:center;font:500 12px Arial,sans-serif;letter-spacing:.08em;color:#790B13}
+.qd-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.qd-ph:focus-visible{outline:2px solid #790B13;outline-offset:2px}
+.qd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.qd-grid figure{margin:0;display:grid;gap:6px;min-width:0}.qd-grid .qd-ph{width:100%;height:auto;aspect-ratio:1}
+.qd-rm{padding:6px 8px!important;min-height:0!important;font-size:12px!important}
+.qd-lic{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.qd-lic{grid-template-columns:1fr}}

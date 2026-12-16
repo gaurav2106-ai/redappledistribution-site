@@ -1071,3 +1071,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 [data-page=admin] .adm-q2{width:1700px;min-width:1700px}
 [data-page=admin] .adm-q2 .c-shop{width:150px}[data-page=admin] .adm-q2 .c-mail{width:175px}[data-page=admin] .adm-q2 .c-ref{width:105px}[data-page=admin] .adm-q2 .c-type{width:105px}[data-page=admin] .adm-q2 .c-date{width:115px}[data-page=admin] .adm-q2 .c-box{width:75px}[data-page=admin] .adm-q2 .c-tot{width:95px}[data-page=admin] .adm-q2 .c-inv{width:145px}[data-page=admin] .adm-q2 .c-st{width:105px}[data-page=admin] .adm-q2 .c-act{width:90px}[data-page=admin] .adm-q2 .c-trk{width:190px}[data-page=admin] .adm-q2 .c-pay{width:110px}[data-page=admin] .adm-q2 .c-del{width:120px}[data-page=admin] .adm-q2 .c-lic{width:190px}
 }
+[data-page=admin] .adm-q2 .qt-act .ib-sp{display:inline-block;vertical-align:middle;width:var(--ib,40px);height:1px}
+[data-page=admin] .adm-q2 .qt-act .ib-sp{visibility:hidden;pointer-events:none;width:var(--ib)!important}

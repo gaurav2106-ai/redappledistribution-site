@@ -1060,3 +1060,14 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qdoc-b{padding:20px 22px;overflow:auto;overscroll-behavior:contain}
 .qdoc .qd-inv{display:grid;gap:14px}.qdoc .qd-btns{display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}.qdoc .qd-sh{margin-top:0}.qdoc .qd-invf{margin:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.qdoc .qd-invf b{font-weight:500}
 .qdoc .qd-dl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0}.qdoc .qd-dl dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}.qdoc .qd-dl dd{margin:2px 0 0}
+/* Quotes table: fixed readable column widths, scrolls sideways (shop, ref, invoice and status stay easy to reach) */
+@media(min-width:900px){
+[data-page=admin] .adm-q2{width:2000px;min-width:2000px;max-width:none}
+[data-page=admin] .adm-q2 .c-shop{width:170px}[data-page=admin] .adm-q2 .c-mail{width:230px}[data-page=admin] .adm-q2 .c-ref{width:120px}[data-page=admin] .adm-q2 .c-type{width:120px}[data-page=admin] .adm-q2 .c-date{width:130px}[data-page=admin] .adm-q2 .c-box{width:90px}[data-page=admin] .adm-q2 .c-tot{width:120px}[data-page=admin] .adm-q2 .c-trk{width:190px}[data-page=admin] .adm-q2 .c-inv{width:200px}[data-page=admin] .adm-q2 .c-pay{width:120px}[data-page=admin] .adm-q2 .c-del{width:130px}[data-page=admin] .adm-q2 .c-lic{width:190px}[data-page=admin] .adm-q2 .c-st{width:120px}[data-page=admin] .adm-q2 .c-act{width:120px}
+[data-page=admin] .adm-q2 th,[data-page=admin] .adm-q2 td{white-space:nowrap}
+[data-page=admin] .adm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+}
+@media(min-width:900px){
+[data-page=admin] .adm-q2{width:1700px;min-width:1700px}
+[data-page=admin] .adm-q2 .c-shop{width:150px}[data-page=admin] .adm-q2 .c-mail{width:175px}[data-page=admin] .adm-q2 .c-ref{width:105px}[data-page=admin] .adm-q2 .c-type{width:105px}[data-page=admin] .adm-q2 .c-date{width:115px}[data-page=admin] .adm-q2 .c-box{width:75px}[data-page=admin] .adm-q2 .c-tot{width:95px}[data-page=admin] .adm-q2 .c-inv{width:145px}[data-page=admin] .adm-q2 .c-st{width:105px}[data-page=admin] .adm-q2 .c-act{width:90px}[data-page=admin] .adm-q2 .c-trk{width:190px}[data-page=admin] .adm-q2 .c-pay{width:110px}[data-page=admin] .adm-q2 .c-del{width:120px}[data-page=admin] .adm-q2 .c-lic{width:190px}
+}

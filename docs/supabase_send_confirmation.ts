@@ -190,7 +190,7 @@ const mailParas = (body: string, skip: RegExp) => body.split(/\n{2,}/).map((b) =
 const stepRow = (n: string, done: boolean, t1: string, t2: string) => '<tr><td width="46" valign="top" style="padding:0 0 16px"><div style="width:32px;height:32px;line-height:32px;border-radius:50%;background:' + (done ? '#2E7D4F' : '#790B13') + ';color:#fff;text-align:center;font-weight:700;font-size:15px;' + F + '">' + (done ? '&#10003;' : n) + '</div></td>'
   + '<td valign="top" style="padding:0 0 16px;' + F + 'font-size:15px;line-height:1.5;color:#2b0a0d"><b>' + t1 + '</b><br><span style="color:#6b4a45">' + t2 + '</span></td></tr>';
 
-function trackingHtml(body: string, title: string, pl: Record<string, unknown>) {
+function trackingHtml(body: string, title: string, pl: Record<string, unknown>, guest = false) {
   const t = trackOf(pl)!, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
   const hero = '<tr><td style="background:#4E070C;padding:14px 32px 30px;border-bottom:6px solid #790B13"><img src="' + SITE + '/shop/assets/tracking-banner.gif" width="576" alt="Your order is on its way" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>';
   const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;background:#fff;border:1px solid #E3CFB0;border-radius:16px"><tr><td align="center" style="padding:24px 22px 16px">'
@@ -205,7 +205,7 @@ function trackingHtml(body: string, title: string, pl: Record<string, unknown>) 
     + stepRow('3', false, 'In transit', 'Use your tracking number for live updates from ' + esc(t.name) + '.')
     + stepRow('4', false, 'Delivered', 'Message us any time if something does not look right.')
     + '</table></td></tr></table>';
-  const more = '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d">You can also see your tracking number any time in your account on our website.</p>'
+  const more = guest ? '' : '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d">You can also see your tracking number any time in your account on our website.</p>'
     + '<div style="text-align:center;margin:0 0 8px">' + pBtn(SITE + '/shop/account/', 'Open my account', false) + pBtn('https://wa.me/15026163671', 'Message us', false) + '</div>';
   return mailShell(title + ' - your tracking number is ready.', hero, mailParas(body, /^(Tracking number|Carrier|Track here):/i) + card + steps + more);
 }
@@ -256,7 +256,7 @@ function receivedHtml(body: string, title: string, items: Item[], thumbs: Set<nu
   return mailShell(title + ' - we have your quote request.', hero, mailParas(body, /^(Your request|Quote received):/i) + card + steps + acct + more2);
 }
 
-function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
+function invoiceHtml(body: string, title: string, pl: Record<string, unknown>, guest = false) {
   const inv = (pl.invoice || {}) as Record<string, unknown>, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
   const when = inv.uploaded_at ? new Date(String(inv.uploaded_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
   const amt = Number(pl.order_total) > 0 ? money(pl.order_total) : '';
@@ -275,8 +275,11 @@ function invoiceHtml(body: string, title: string, pl: Record<string, unknown>) {
     + (amt ? row('Amount', amt) : '')
     + row('Status', '<span style="color:#2E7D4F;font-weight:700">Payment received</span>', true)
     + '</table></td></tr></table>';
-  const cta = '<div style="text-align:center;margin:0 0 6px">' + pBtn(SITE + '/shop/account/', 'Download invoice', true) + '</div>'
-    + '<p style="margin:0 0 20px;font-size:13px;line-height:1.6;text-align:center;color:#6b4a45">Sign in to your account and open Quote history to download the PDF.</p>';
+  const cta = guest
+    ? '<p style="margin:0 0 20px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d"><b>Your invoice is attached to this email as a PDF.</b></p>'
+      + '<div style="text-align:center;margin:0 0 6px">' + pBtn(SITE + '/shop/account/signup', 'Create your free account', false) + '</div>'
+    : '<div style="text-align:center;margin:0 0 6px">' + pBtn(SITE + '/shop/account/', 'Download invoice', true) + '</div>'
+      + '<p style="margin:0 0 20px;font-size:13px;line-height:1.6;text-align:center;color:#6b4a45">Sign in to your account and open Quote history to download the PDF.</p>';
   return mailShell(title + ' - your invoice is ready to download.', hero, mailParas(body, /^(Invoice|Amount|Order):/i) + card + cta);
 }
 
@@ -353,14 +356,16 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ error: 'bad request' }, 400, allow); }
   const kind = String(b.kind || ''), id = String(b.id || '');
+  // guest quote requests (no account) can also get tracking, invoice and cancellation emails: they live in guest_quotes
+  const gq = kind === 'guest' || kind === 'received' || (b.guest === true && ['tracking', 'invoice', 'cancellation'].includes(kind));
   const subject = String(b.subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
   const body = String(b.body || '').replace(/\r\n/g, '\n').trim().slice(0, 6000);
   if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'received', 'account', 'tracking', 'invoice', 'cancellation'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
 
   // 3. find the customer's email in the database
-  const table = kind === 'account' ? 'profiles' : kind === 'guest' || kind === 'received' ? 'guest_quotes' : 'quotes';
+  const table = kind === 'account' ? 'profiles' : gq ? 'guest_quotes' : 'quotes';
   // non-owners never touch accounts or website/guest quotes
-  if (!isOwner && (kind === 'account' || kind === 'guest' || kind === 'received')) return json({ error: 'permission denied' }, 403, allow);
+  if (!isOwner && (kind === 'account' || gq)) return json({ error: 'permission denied' }, 403, allow);
   // owners read with full access; agents read with their own login, so the database only returns quotes they added
   const rows = await (isOwner
     ? db(table + '?id=eq.' + id + '&select=*')
@@ -378,7 +383,7 @@ Deno.serve(async (req) => {
     if (kind === 'cancellation' && !pl.cancelled_at) return json({ error: 'quote is not cancelled' }, 409, allow);
     if (kind === 'tracking' && !trackOf(pl)) return json({ error: 'no tracking number saved' }, 409, allow);
     if (kind === 'invoice' && !(pl.invoice && typeof pl.invoice === 'object')) return json({ error: 'no invoice uploaded' }, 409, allow);
-    if (kind !== 'guest' && kind !== 'received' && rec.user_id) {
+    if (!gq && rec.user_id) {
       const p = await db('profiles?id=eq.' + encodeURIComponent(String(rec.user_id)) + '&select=email').then((r) => r.json()).catch(() => null);
       if (Array.isArray(p) && p[0] && p[0].email) to = String(p[0].email).trim();
     }
@@ -398,11 +403,26 @@ Deno.serve(async (req) => {
     if (Array.isArray(idx)) idx.forEach((n: unknown) => thumbs.add(Number(n)));
   }
   const plx = (rec.payload || {}) as Record<string, unknown>;
-  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx) : kind === 'invoice' ? invoiceHtml(body, subject, plx) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : kind === 'received' ? receivedHtml(body, subject, items, thumbs, plx) : orderHtml(body, subject, items, thumbs);
+  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx, gq) : kind === 'invoice' ? invoiceHtml(body, subject, plx, gq) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : kind === 'received' ? receivedHtml(body, subject, items, thumbs, plx) : orderHtml(body, subject, items, thumbs);
+  // guests have no account to download from, so their invoice PDF travels with the email
+  let attachments: { filename: string; content: string }[] | undefined;
+  if (kind === 'invoice' && gq) {
+    const inv0 = (plx.invoice || {}) as Record<string, unknown>, ip = String(inv0.path || '');
+    if (!/^guest\/[\w.\-]+\.pdf$/i.test(ip)) return json({ error: 'invoice file missing' }, 409, allow);
+    const sk = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const f = await fetch(base + '/storage/v1/object/invoices/' + ip.split('/').map(encodeURIComponent).join('/'), { headers: { apikey: sk, Authorization: 'Bearer ' + sk } });
+    if (!f.ok) return json({ error: 'invoice file missing' }, 409, allow);
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (!buf.length || buf.length > 10 * 1024 * 1024) return json({ error: 'invoice file missing' }, 409, allow);
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const nm = String(inv0.name || 'Invoice.pdf').replace(/[^\w.\- ()]+/g, '_').slice(0, 80) || 'Invoice.pdf';
+    attachments = [{ filename: /\.pdf$/i.test(nm) ? nm : nm + '.pdf', content: btoa(bin) }];
+  }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, text: kind === 'account' ? brandedText(body) : kind === 'received' ? body + '\n\nCreate your free account: ' + SITE + '/shop/account/signup' : kind === 'cancellation' && returnNotice(plx) ? body + '\n\nIMPORTANT: ' + returnNotice(plx) : body }),
+    body: JSON.stringify({ from: FROM, to: [to], bcc: BCC, reply_to: REPLY_TO, subject, html, attachments, text: kind === 'account' ? brandedText(body) : kind === 'received' ? body + '\n\nCreate your free account: ' + SITE + '/shop/account/signup' : kind === 'cancellation' && returnNotice(plx) ? body + '\n\nIMPORTANT: ' + returnNotice(plx) : body }),
   });
   if (!r.ok) return json({ error: 'send failed' }, 502, allow);
 

@@ -1102,3 +1102,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .nq-cm{display:grid;gap:8px;margin:2px 0 4px}.nq-cm label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(121,11,19,.25);border-radius:12px;cursor:pointer;font-size:14px;line-height:1.4}.nq-cm label:has(input:checked){border-color:#790B13;background:rgba(121,11,19,.07)}.nq-cm input{margin-top:3px}
 
 .my-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}.my-it{padding:16px 18px}.my-hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}.my-hd .qd-sub{display:block}.my-form{display:grid;gap:10px;max-width:560px}.my-it .qd-dl{margin:6px 0 10px}
+
+[data-page=admin] .adm-q2 .c-ps{width:165px}.ps-b.ps-ok{color:#1f7a45}.ps-dlg{max-width:440px}.ps-now{margin:0 0 14px}#ps-root{position:fixed;inset:0;z-index:60}#ps-root[hidden]{display:none}

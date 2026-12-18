@@ -47,6 +47,22 @@ Deno.serve(async (req) => {
     return isOwner ? r.includes(TAG.toLowerCase()) : r.includes((TAG + me + ']').toLowerCase());
   };
 
+  // 2-0. account numbers (RA-A1001...) for every retailer, so agents see the same numbers as owners. Returns ids and numbers only.
+  if (action === 'acctnos') {
+    const rows = await db('profiles?select=id,email,shop,created_at&order=created_at.asc&limit=5000').then((r) => r.json()).catch(() => null);
+    const adm2 = await db('admin_emails?select=email').then((r) => r.json()).catch(() => []);
+    const staff = new Set((Array.isArray(adm2) ? adm2 : []).map((r: Record<string, unknown>) => String(r.email || '').toLowerCase()));
+    if (!Array.isArray(rows)) return json({ error: 'could not load' }, 502, allow);
+    const isStaff = (r: Record<string, unknown>) => {
+      const e = String(r.email || '').trim().toLowerCase();
+      return /@redappledistro\.com$/.test(e) || staff.has(e) || /^(iamgauravdgr52@gmail\.com|gaurav[^@]*@.+)$/.test(e) || /^test\b/i.test(String(r.shop || '').trim());
+    };
+    const ids = rows.filter((r: Record<string, unknown>) => !isStaff(r)).sort((x: Record<string, unknown>, y: Record<string, unknown>) => String(x.created_at || '').localeCompare(String(y.created_at || '')) || String(x.id).localeCompare(String(y.id)));
+    const map: Record<string, string> = {};
+    ids.forEach((r: Record<string, unknown>, i: number) => { map[String(r.id)] = 'RA-A' + String(1001 + i); });
+    return json({ map }, 200, allow);
+  }
+
   // 2a. list the accounts this person may edit
   if (action === 'list') {
     const like = isOwner ? TAG : TAG + me + ']';

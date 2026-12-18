@@ -513,7 +513,7 @@ const qStatus=r=>r.cancelled?{t:'Cancelled',c:'is-x'}:(r.confirmed||r.inv)?{t:'C
 function qBody(){if(A.qloading&&!A.quotes)return '<p class="rq-empty">Loading quotes...</p>';if(A.qerr)return '<p class="rq-empty">'+esc(A.qerr)+'</p>';const rows=qFiltered();
  if(!rows.length)return '<p class="rq-empty">No quotes match.</p>';
  return '<div class="adm-wrap"><table class="adm-tbl adm-q2"><colgroup><col class="c-shop"><col class="c-mail"><col class="c-ref"><col class="c-type"><col class="c-date"><col class="c-box"><col class="c-tot"><col class="c-inv"><col class="c-st"><col class="c-trk"><col class="c-pay"><col class="c-del"><col class="c-lic"><col class="c-act"></colgroup><thead><tr><th>Shop</th><th>Email</th><th>Quote ref</th><th>Type</th><th>Date</th><th class="num">Units</th><th class="num">Total ($)</th><th>Invoice</th><th>Status</th><th>Tracking #</th><th>Payment</th><th>Delivery</th><th>License</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>'
- +rows.map(r=>{const st=qStatus(r),id=esc(r.id);return '<tr class="qt-row'+(A.qSel===r.id?' on':'')+'" data-nq="qview" data-id="'+id+'"><td data-l="Shop" class="qt-shop"><b title="'+esc(r.shop||'')+'">'+esc(r.shop||'-')+'</b></td><td data-l="Email" class="qt-mail" title="'+esc(r.email||'')+'">'+esc(r.email||'-')+'</td><td data-l="Quote ref" class="qt-ref">'+esc(r.ref)+'</td><td data-l="Type">'+qTypeTag(r)+'</td><td data-l="Date">'+esc(fdate(r.created))+'</td><td data-l="Units" class="num">'+qUnits(r)+'</td><td data-l="Total ($)" class="num">'+(r.total>0?esc(m2(r.total)):'-')+'</td><td data-l="Invoice" class="qt-trk">'+(r.guest||r.cancelled?'-':'<span class="qt-invc"><button type="button" class="qt-trkb'+(r.inv?' has':'')+'" data-nq="invedit" data-id="'+id+'" data-tip="'+(r.inv?'Replace or remove invoice':'Upload invoice')+'" aria-label="'+(r.inv?'Manage':'Upload')+' invoice for '+esc(r.ref)+'">'+(r.inv?esc(r.inv.num||'Invoice'):'-')+'</button>'+(r.inv?ib('eye','View invoice PDF','data-nq="inv-view" data-id="'+id+'"',{cls:'sm',label:'View invoice PDF for '+r.ref}):'')+'</span>')+'</td><td data-l="Status"><span class="qt-st '+st.c+'">'+st.t+'</span></td><td data-l="Tracking #" class="qt-trk">'+(r.guest||r.cancelled?'-':'<button type="button" class="qt-trkb'+(r.trk?' has':'')+'" data-nq="trkedit" data-id="'+id+'" data-tip="'+(r.trk?'Edit tracking number':'Add tracking number')+'" aria-label="'+(r.trk?'Edit':'Add')+' tracking number for '+esc(r.ref)+'">'+(r.trk?esc(r.trk.name+' '+r.trk.n):'-')+'</button>')+'</td><td data-l="Payment proof" class="qt-trk">'+docCell(r,'pay')+'</td><td data-l="Delivery" class="qt-trk">'+docCell(r,'del')+'</td><td data-l="License" class="qt-trk">'+docCell(r,'lic')+'</td><td class="qt-act">'+(r.guest||r.cancelled?'<button type="button" class="rq-btn ghost ib ib-sp" tabindex="-1" disabled aria-hidden="true">'+ibIc('pencil')+'</button>':ib('pencil','Edit quote','data-nq="qedit" data-id="'+id+'"',{label:'Edit quote '+r.ref}))+ib('eye','View details','data-nq="qview" data-id="'+id+'"',{label:'View quote '+r.ref})+'</td></tr>'}).join('')+'</tbody></table></div>'}
+ +rows.map(r=>{const st=qStatus(r),id=esc(r.id);return '<tr class="qt-row'+(A.qSel===r.id?' on':'')+'" data-nq="qview" data-id="'+id+'"><td data-l="Shop" class="qt-shop"><b title="'+esc(r.shop||'')+'">'+esc(r.shop||'-')+'</b></td><td data-l="Email" class="qt-mail" title="'+esc(r.email||'')+'">'+esc(r.email||'-')+'</td><td data-l="Quote ref" class="qt-ref">'+esc(r.ref)+'</td><td data-l="Type">'+qTypeTag(r)+'</td><td data-l="Date">'+esc(fdate(r.created))+'</td><td data-l="Units" class="num">'+qUnits(r)+'</td><td data-l="Total ($)" class="num">'+(r.total>0?esc(m2(r.total)):'-')+'</td><td data-l="Invoice" class="qt-trk">'+(r.guest||r.cancelled?'-':'<span class="qt-invc"><button type="button" class="qt-trkb'+(r.inv?' has':'')+'" data-nq="inv-open" data-id="'+id+'" data-tip="'+(r.inv?'Open invoice maker':'Create invoice')+'" aria-label="'+(r.inv?'Open':'Create')+' invoice for '+esc(r.ref)+'">'+(r.inv?esc(r.inv.num||'Invoice'):'Create')+'</button>'+(r.inv?ib('eye','View invoice PDF','data-nq="inv-view" data-id="'+id+'"',{cls:'sm',label:'View invoice PDF for '+r.ref}):'')+'</span>')+'</td><td data-l="Status"><span class="qt-st '+st.c+'">'+st.t+'</span></td><td data-l="Tracking #" class="qt-trk">'+(r.guest||r.cancelled?'-':'<button type="button" class="qt-trkb'+(r.trk?' has':'')+'" data-nq="trkedit" data-id="'+id+'" data-tip="'+(r.trk?'Edit tracking number':'Add tracking number')+'" aria-label="'+(r.trk?'Edit':'Add')+' tracking number for '+esc(r.ref)+'">'+(r.trk?esc(r.trk.name+' '+r.trk.n):'-')+'</button>')+'</td><td data-l="Payment proof" class="qt-trk">'+docCell(r,'pay')+'</td><td data-l="Delivery" class="qt-trk">'+docCell(r,'del')+'</td><td data-l="License" class="qt-trk">'+docCell(r,'lic')+'</td><td class="qt-act">'+(r.guest||r.cancelled?'<button type="button" class="rq-btn ghost ib ib-sp" tabindex="-1" disabled aria-hidden="true">'+ibIc('pencil')+'</button>':ib('pencil','Edit quote','data-nq="qedit" data-id="'+id+'"',{label:'Edit quote '+r.ref}))+ib('eye','View details','data-nq="qview" data-id="'+id+'"',{label:'View quote '+r.ref})+'</td></tr>'}).join('')+'</tbody></table></div>'}
 function docCell(r,k){if(r.guest)return '-';const id=esc(r.id),l=r.lic||{},ids=DOCLIC.map(x=>String(l[x[0]]||'').trim()).filter(Boolean);
  const lf=r.lfs||[],has=k==='pay'?!!r.pay:k==='del'?r.dels.length>0:ids.length>0||!!l.expiry||lf.length>0;if(r.cancelled&&!has)return '-';
  const txt=!has?'-':k==='pay'?(r.pay.pdf?'PDF':'Photo'):k==='del'?r.dels.length+(r.dels.length===1?' photo':' photos'):(ids[0]||(lf.length?'':'Expiry'))+(ids.length>1?' +'+(ids.length-1):'')+(lf.length?(ids.length?' · ':'')+lf.length+(lf.length>1?' files':' file'):'');
@@ -622,14 +622,173 @@ async function licSave(id,btn){const q=qFind(id);if(!q||!SESS)return;const g=k=>
  const pl=Object.assign({},q.payload||{});if(Object.keys(l).length){l.updated_at=new Date().toISOString();l.updated_by=SESS.user.email;pl.license=l}else delete pl.license;
  btn.disabled=true;try{await B.updateQuote(q.id,pl,+q.total_boxes||0);q.payload=pl;admPaintQ(MAIN(),true);qDrawerPaint();docDlgClose();toast(pl.license?'IDs saved':'IDs cleared')}catch(e){btn.disabled=false;toast('Could not save. Please try again.')}}
 // Table cells open a small editor for one document kind (pay, del, lic) on one quote.
-const DOCT={pay:'Proof of payment',del:'Proof of delivery',lic:'License and IDs'};
+const DOCT={pay:'Proof of payment',del:'Proof of delivery',lic:'License and IDs',inv:'Create invoice'};
 function docDlgPaint(){let root=document.getElementById('qdoc-root');const d=A.docDlg,r=d&&qRows().find(x=>x.id===d.id);
  if(!d||!r||r.guest||state.page!=='admin'||A.tab!=='quotes'){if(root){root.innerHTML='';root.hidden=true}return}
  if(!root){root=document.createElement('div');root.id='qdoc-root';document.body.appendChild(root)}
- root.hidden=false;root.innerHTML='<div class="qdoc-bg" data-nq="qdoc-close"><div class="qdoc" role="dialog" aria-modal="true" aria-label="'+esc(DOCT[d.k])+'" data-stop="1"><div class="qdoc-hd"><div><span>'+esc(r.ref)+'</span><b>'+esc(r.shop||'Quote')+'</b></div><button type="button" class="rq-btn ghost ib" data-nq="qdoc-close" aria-label="Close" data-tip="Close">'+ibIc('x')+'</button></div><div class="qdoc-b">'+qDocs(r,d.k)+'</div></div></div>';docThumbs(root);const c=root.querySelector('.rq-btn:not(.ib)');}
+ root.hidden=false;root.innerHTML='<div class="qdoc-bg" data-nq="qdoc-close"><div class="qdoc'+(d.k==='inv'?' qinv':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(DOCT[d.k])+'" data-stop="1"><div class="qdoc-hd"><div><span>'+esc(r.ref)+(d.k==='inv'?' - Create invoice':'')+'</span><b>'+esc(r.shop||'Quote')+'</b></div><button type="button" class="rq-btn ghost ib" data-nq="qdoc-close" aria-label="Close" data-tip="Close">'+ibIc('x')+'</button></div><div class="qdoc-b">'+(d.k==='inv'?invForm(r):qDocs(r,d.k))+'</div></div></div>';docThumbs(root);if(d.k==='inv')invTotPaint()}
 function docDlgOpen(id,k){A.docDlg={id,k};docDlgPaint();const b=document.querySelector('#qdoc-root .qdoc button');if(b)b.focus()}
-function docDlgClose(){A.docDlg=null;docDlgPaint()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.docDlg)docDlgClose()});
+function docDlgClose(){A.docDlg=null;A.inv=null;docDlgPaint()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.docDlg){if(A.docDlg.k==='inv'&&A.inv&&A.inv.dirty){toast('You have unsaved changes. Press Cancel to discard them.');return}docDlgClose()}});
+// ---- invoice maker (Admin > Quotes > Invoice column): fill in a short form, get the branded invoice PDF attached to the quote.
+const IVPAY=[['wire','Wire transfer'],['zelle','Zelle'],['both','Wire or Zelle (customer picks one)']],IVMON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const ymd=d=>{const z=n=>('0'+n).slice(-2);return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())},ivN=v=>{const n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0};
+function invNext(day){const pre='SK'+(IVMON[+String(day).slice(5,7)-1]||'JAN');let mx=0;(A.quotes||[]).forEach(q=>{const x=q.payload&&q.payload.invoice,n=String((x&&x.number)||'').toUpperCase();if(n.indexOf(pre)===0){const k=parseInt(n.slice(pre.length),10);if(k>mx)mx=k}});return pre+('00'+(mx+1)).slice(-3)}
+function invLast(){let b=null,bt='';(A.quotes||[]).forEach(q=>{const pl=q.payload||{},x=pl.invoice,dd=pl.invoice_data;if(dd&&typeof dd==='object'&&x&&String(x.uploaded_at||'')>=bt){b=dd;bt=String(x.uploaded_at||'')}});return b}
+function invDefaults(r){const q=qFind(r.id),pl=(q&&q.payload)||{},sv=pl.invoice_data;if(sv&&typeof sv==='object'&&sv.bill){const c=JSON.parse(JSON.stringify(sv));c.items=Array.isArray(c.items)&&c.items.length?c.items:[{desc:'Glass',qty:'',rate:''}];return c}
+ const last=invLast()||{},prof=(A.rows||[]).find(x=>x.id===r.uid)||{},day=ymd(new Date()),m=new Map();
+ (r.items||[]).filter(i=>i&&typeof i==='object').forEach(i=>{const n=ivN(i.quantity!=null?i.quantity:i.boxes),pr=ivN(i.agent_price!=null&&i.agent_price!==''?i.agent_price:i.price);if(!(n>0))return;const k=String(pr),e=m.get(k);if(e)e.qty+=n;else m.set(k,{desc:'Glass',qty:n,rate:pr>0?String(pr):''})});
+ const its=[...m.values()].map(x=>({desc:x.desc,qty:String(x.qty),rate:x.rate}));if(!its.length)its.push({desc:'Glass',qty:'',rate:''});
+ return{vendor:last.vendor||'HNP Novelty',number:invNext(day),account:r.uid?acctNo({id:r.uid}):'',quote:r.ref||'',date:day,terms:last.terms||'Wire or Zelle',due:day,
+  bill:{name:r.shop||'',attn:r.name||'',addr:String(prof.address||'').replace(/,\s*/,'\n'),phone:r.phone||'',email:r.email||''},same:true,ship:{name:'',attn:'',addr:'',phone:''},
+  items:its,shipping:r.ship>0?String(r.ship):'',method:last.method||'wire',
+  wire:Object.assign({bank:'',name:'',acct:'',routing:'',swift:''},last.wire||{}),zelle:Object.assign({contact:'',name:''},last.zelle||{})}}
+function invOpen(id){const r=qRows().find(x=>x.id===id);if(!r||r.guest||r.cancelled){return}const f=invDefaults(r);A.inv={id,f,dueAuto:f.due===f.date,dirty:false,busy:false};docDlgOpen(id,'inv')}
+function invSet(p,v){const a=String(p).split('.');if(a.some(x=>x==='__proto__'||x==='constructor'||x==='prototype'))return;let o=A.inv.f;for(let i=0;i<a.length-1;i++){o=o[a[i]];if(o==null)return}o[a[a.length-1]]=v}
+const ivF=(l,p,v,x)=>{x=x||{};return '<label class="iv-f'+(x.c?' '+x.c:'')+'"><span>'+l+'</span>'+(x.area?'<textarea class="rq-in" rows="3" maxlength="'+(x.max||160)+'" data-iv="'+p+'" autocomplete="off"'+(x.ph?' placeholder="'+esc(x.ph)+'"':'')+'>'+esc(v)+'</textarea>':'<input class="rq-in" type="'+(x.t||'text')+'"'+(x.dec?' inputmode="decimal"':'')+' maxlength="'+(x.max||60)+'" data-iv="'+p+'" autocomplete="off"'+(x.ph?' placeholder="'+esc(x.ph)+'"':'')+(x.list?' list="'+x.list+'"':'')+' value="'+esc(v)+'">')+'</label>'};
+function invTot(){const f=A.inv&&A.inv.f;if(!f)return{sub:0,ship:0,tot:0};let s=0;f.items.forEach(i=>{s+=Math.round(ivN(i.qty)*ivN(i.rate)*100)/100});s=Math.round(s*100)/100;const sh=Math.max(0,ivN(f.shipping));return{sub:s,ship:sh,tot:Math.round((s+sh)*100)/100}}
+function invTotPaint(){const t=invTot(),e=document.getElementById('iv-tot');if(e)e.innerHTML='<span>Items <b>'+esc(m2(t.sub))+'</b></span><span>Shipping <b>'+esc(m2(t.ship))+'</b></span><span class="t">Total <b>'+esc(m2(t.tot))+'</b></span>';document.querySelectorAll('#qdoc-root [data-iva]').forEach(el=>{const i=A.inv.f.items[+el.dataset.iva];el.textContent=i?m2(Math.round(ivN(i.qty)*ivN(i.rate)*100)/100):''})}
+function invForm(r){const I=A.inv;if(!I||I.id!==r.id)return '';const f=I.f,wire=f.method==='wire'||f.method==='both',zel=f.method==='zelle'||f.method==='both',b=(k,t,x,ex)=>'<button type="button" class="rq-btn'+(x?' ghost':'')+'" data-nq="'+k+'"'+(I.busy?' disabled':'')+' data-noico="1"'+(ex||'')+'>'+t+'</button>';
+ return '<div class="iv">'
+ +(r.inv?'<p class="iv-cur">Current invoice: <b>'+esc(r.inv.num||r.inv.name)+'</b>'+(r.inv.at?' - added '+esc(fdate(r.inv.at)):'')+'. Creating a new one here replaces it.</p>':'')
+ +'<section><h4>Invoice</h4><div class="iv-g">'+ivF('Vendor name','vendor',f.vendor,{c:'w2'})+ivF('Invoice number','number',f.number,{max:30})+ivF('Account no.','account',f.account,{max:30})+ivF('Quote no.','quote',f.quote,{max:30})+ivF('Invoice date','date',f.date,{t:'date'})+ivF('Payment terms','terms',f.terms,{list:'iv-terms'})+ivF('Due date','due',f.due,{t:'date'})+'</div><datalist id="iv-terms"><option value="Wire or Zelle"><option value="Due on receipt"><option value="Net 7"><option value="Net 15"><option value="Net 30"></datalist></section>'
+ +'<section><h4>Bill to</h4><div class="iv-g iv-g2">'+ivF('Business name','bill.name',f.bill.name)+ivF('Contact person','bill.attn',f.bill.attn)+ivF('Phone','bill.phone',f.bill.phone,{max:30})+ivF('Email','bill.email',f.bill.email,{t:'email',max:80})+ivF('Address','bill.addr',f.bill.addr,{area:1,c:'w3',ph:'Street&#10;City, State ZIP'})+'</div></section>'
+ +'<section><h4>Ship to</h4><label class="iv-ck"><input type="checkbox" data-ivck="same"'+(f.same?' checked':'')+'><span>Same as bill to</span></label>'+(f.same?'':'<div class="iv-g iv-g2">'+ivF('Business name','ship.name',f.ship.name)+ivF('Contact person','ship.attn',f.ship.attn)+ivF('Phone','ship.phone',f.ship.phone,{max:30})+ivF('Address','ship.addr',f.ship.addr,{area:1,c:'w3',ph:'Street&#10;City, State ZIP'})+'</div>')+'</section>'
+ +'<section><h4>Items</h4><div class="iv-its">'+f.items.map((it,i)=>'<div class="iv-it">'+ivF(i?'':'Description','items.'+i+'.desc',it.desc,{max:80})+ivF(i?'':'Qty','items.'+i+'.qty',it.qty,{dec:1,max:10})+ivF(i?'':'Rate ($)','items.'+i+'.rate',it.rate,{dec:1,max:12})+'<div class="iv-am"><span>'+(i?'':'Amount')+'</span><b data-iva="'+i+'"></b></div>'+(f.items.length>1?'<button type="button" class="rq-btn ghost ib iv-x" data-nq="iv-del" data-i="'+i+'" aria-label="Remove line '+(i+1)+'" data-tip="Remove line">'+ibIc('x')+'</button>':'<span></span>')+'</div>').join('')+'</div>'
+ +'<div class="iv-bar"><button type="button" class="rq-btn ghost" data-nq="iv-add" data-noico="1">Add a line</button>'+ivF('Shipping ($)','shipping',f.shipping,{dec:1,max:12,c:'iv-sh'})+'</div><p class="iv-tot" id="iv-tot"></p><p class="rq-note">Every line prints on the invoice as written here. Lines are named Glass by default.</p></section>'
+ +'<section><h4>Pay here - how should the customer pay?</h4><div class="iv-seg" role="radiogroup" aria-label="Payment method">'+IVPAY.map(p=>'<label><input type="radio" name="ivm" data-ivm="'+p[0]+'"'+(f.method===p[0]?' checked':'')+'><span>'+p[1]+'</span></label>').join('')+'</div>'
+ +(wire?'<div class="iv-pb"><h5>Wire transfer details</h5><div class="iv-g iv-g2">'+ivF('Bank name','wire.bank',f.wire.bank)+ivF('Account name','wire.name',f.wire.name)+ivF('Account number','wire.acct',f.wire.acct,{max:34})+ivF('Routing number (ABA)','wire.routing',f.wire.routing,{max:20})+ivF('SWIFT code (optional)','wire.swift',f.wire.swift,{max:20})+'</div></div>':'')
+ +(zel?'<div class="iv-pb"><h5>Zelle details</h5><div class="iv-g iv-g2">'+ivF('Zelle email or phone','zelle.contact',f.zelle.contact,{max:80})+ivF('Name on Zelle','zelle.name',f.zelle.name)+'</div></div>':'')
+ +'<p class="rq-note">These print on the invoice under Pay here. They are saved with the invoice and filled in again the next time you create one.</p></section>'
+ +'<p class="iv-err" id="iv-err" role="alert" hidden></p>'
+ +'<div class="qd-btns">'+b('iv-save',r.inv?'Create new invoice and replace':'Create invoice and attach')+b('iv-prev','Preview',1)+b('iv-dl','Download PDF',1)+b('iv-up','Upload a PDF instead',1)+b('qdoc-close','Cancel',1,' data-cancel="1"')+'</div>'
+ +'<p class="rq-note">Creating the invoice attaches it to this quote. The retailer can then download it from their account, and you can email it from the Invoice tab.</p></div>'}
+function invCollect(){const I=A.inv,f=I&&I.f;if(!f)return{err:'Open the form first'};const t=x=>String(x==null?'':x).trim(),fix=s=>t(s).replace(/hydroxy\w*/ig,'Glass');
+ const d={vendor:t(f.vendor),number:t(f.number),account:t(f.account),quote:t(f.quote),date:t(f.date),terms:t(f.terms),due:t(f.due),method:f.method,shipping:ivN(f.shipping)>0?ivN(f.shipping):0,same:!!f.same};
+ d.bill={name:t(f.bill.name),attn:t(f.bill.attn),addr:t(f.bill.addr),phone:t(f.bill.phone),email:t(f.bill.email)};
+ d.ship=f.same?{name:d.bill.name,attn:d.bill.attn,addr:d.bill.addr,phone:d.bill.phone}:{name:t(f.ship.name),attn:t(f.ship.attn),addr:t(f.ship.addr),phone:t(f.ship.phone)};
+ d.wire={bank:t(f.wire.bank),name:t(f.wire.name),acct:t(f.wire.acct),routing:t(f.wire.routing),swift:t(f.wire.swift)};d.zelle={contact:t(f.zelle.contact),name:t(f.zelle.name)};
+ d.items=f.items.map(i=>({desc:fix(i.desc)||'Glass',qty:t(i.qty),rate:t(i.rate)})).filter(i=>i.qty||i.rate||i.desc!=='Glass');
+ if(!d.vendor)return{err:'Enter the vendor name.'};if(!d.number)return{err:'Enter the invoice number.'};if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date))return{err:'Choose the invoice date.'};if(d.due&&!/^\d{4}-\d{2}-\d{2}$/.test(d.due))return{err:'Choose a valid due date.'};
+ if(!d.bill.name)return{err:'Enter who the invoice is billed to.'};
+ if(!d.items.length||d.items.some(i=>!(ivN(i.qty)>0)||!(ivN(i.rate)>0)))return{err:'Every item needs a quantity and a rate.'};
+ if(/red\s*apple/i.test(d.vendor+' '+d.items.map(i=>i.desc).join(' ')))return{err:'Please keep the Red Apple name off the invoice. Use the vendor name.'};
+ const wv=Object.values(d.wire).some(Boolean),zv=Object.values(d.zelle).some(Boolean);
+ if((d.method!=='zelle'&&!wv)||(d.method!=='wire'&&!zv))return{err:'Add the '+(d.method==='zelle'?'Zelle':d.method==='wire'?'wire':'wire and Zelle')+' details so the customer knows where to pay.'};
+ if(d.method==='wire'&&!(d.wire.acct||d.wire.routing))return{err:'Add at least the account number or routing number for the wire.'};
+ d.items=d.items.map(i=>({desc:i.desc,qty:ivN(i.qty),rate:ivN(i.rate)}));return{d}}
+let _jp=null,_mk=null;
+function invLib(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);return _jp||(_jp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/shop/vendor/jspdf.umd.min.js?v=4.2.1';s.onload=()=>window.jspdf&&window.jspdf.jsPDF?ok(window.jspdf.jsPDF):(_jp=null,no(new Error('pdf')));s.onerror=()=>{_jp=null;no(new Error('pdf'))};document.head.appendChild(s)}))}
+function invMark(){return _mk||(_mk=new Promise(ok=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=360;c.height=420;c.getContext('2d').drawImage(im,0,0,360,420);ok(c.toDataURL('image/png'))}catch(e){ok('')}};im.onerror=()=>ok('');im.src='/shop/assets/red-apple-mark.svg'}))}
+function invPdf(jsPDF,d,mark){
+const K=.75,PW=816,PH=1056,MX=57.6,CW=700.8,R=PW-MX;
+const doc=new jsPDF({unit:'pt',format:'letter',compress:true});
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+[0,1,2].map(i=>('0'+Math.round(x[i]+(y[i]-x[i])*t).toString(16)).slice(-2)).join('')};
+const fill=h=>{const c=hex(h);doc.setFillColor(c[0],c[1],c[2])},stroke=h=>{const c=hex(h);doc.setDrawColor(c[0],c[1],c[2])};
+const WIN=/[^\x20-\x7E\xA0-\xFF\u2018\u2019\u201C\u201D\u2022\u20AC]/g;
+const cl=s=>String(s==null?'':s).replace(/[\u2013\u2014\u2212]/g,'-').replace(/[\r\t]+/g,' ').replace(WIN,'').replace(/ {2,}/g,' ').trim();
+const money=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?MON[+m[2]-1]+' '+(+m[3])+', '+m[1]:cl(s)};
+const INK='#2B1A17',SOFT='#4A3733',MUTE='#8A6F66',RED='#790B13',DEEP='#4E070C',CREAM='#FFF0DC',SAND='#E3CFB0',LINE='#EADBC3',PAGE='#FFFDF9';
+// text: top = top of the line box, L = line height, S = font size (px). Returns drawn width in px.
+function T(s,x,top,S,o){o=o||{};s=cl(s);if(o.up)s=s.toUpperCase();if(!s)return 0;const L=o.L||S*1.3,f=o.f||'helvetica',st=o.b?'bold':'normal';
+ doc.setFont(f,st);doc.setFontSize(S*K);const cs=o.cs?o.cs*S:0,n=s.length,w=doc.getTextWidth(s)/K+cs*n;
+ const bl=top+(L-1.117*S)/2+.905*S,xx=o.a==='r'?x-w:o.a==='c'?x-w/2:x;const c=hex(o.c||INK);doc.setTextColor(c[0],c[1],c[2]);
+ if(cs)doc.setCharSpace(cs*K);doc.text(s,xx*K,bl*K);if(cs)doc.setCharSpace(0);return w}
+function W(s,S,o){o=o||{};s=cl(s);if(o.up)s=s.toUpperCase();doc.setFont(o.f||'helvetica',o.b?'bold':'normal');doc.setFontSize(S*K);return doc.getTextWidth(s)/K+(o.cs?o.cs*S*s.length:0)}
+function wrap(s,w,S,o){o=o||{};s=cl(s);if(!s)return [];doc.setFont(o.f||'helvetica',o.b?'bold':'normal');doc.setFontSize(S*K);return doc.splitTextToSize(s,w*K).map(x=>x)}
+function fitS(s,S,max,o){let z=S;while(z>9&&W(s,z,o)>max)z-=.5;return z}
+function clip(s,S,max,o){s=cl(s);if(W(s,S,o)<=max)return s;while(s.length>1&&W(s+'...',S,o)>max)s=s.slice(0,-1);return s+'...'}
+function box(x,y,w,h,r,bg,bd,lw){if(bg)fill(bg);if(bd){stroke(bd);doc.setLineWidth((lw||1)*K)}doc.roundedRect(x*K,y*K,w*K,h*K,r*K,r*K,bg&&bd?'FD':bg?'F':'S')}
+function rect(x,y,w,h,bg){fill(bg);doc.rect(x*K,y*K,w*K,h*K,'F')}
+function band(h,pageNo){const N=140;for(let i=0;i<N;i++){const t=i/(N-1),c=t<.45?mix('#9B1019','#790B13',t/.45):mix('#790B13','#4E070C',(t-.45)/.55);rect(i*PW/N-.4,0,PW/N+.9,h,c)}rect(0,h-6,PW,6,SAND)}
+function foot(){rect(0,PH-59.5,PW,59.5,DEEP);rect(0,PH-59.5,PW,4,RED);T('Thank you for your business',PW/2,PH-59.5+4+(55.5-14)/2,11,{a:'c',c:SAND,cs:.16,L:14,up:1})}
+function pageBg(){rect(0,0,PW,PH,PAGE)}
+const V=cl(d.vendor)||'HNP Novelty',NUM=cl(d.number),ACC=cl(d.account),QNO=cl(d.quote);
+// ---- items and totals
+const items=(d.items||[]).map(it=>{const q=+it.qty||0,r=+it.rate||0;return{desc:cl(it.desc)||'Glass',qty:q,rate:r,amt:Math.round(q*r*100)/100}});
+const sub=Math.round(items.reduce((a,b)=>a+b.amt,0)*100)/100,ship=Math.max(0,+d.shipping||0),tot=Math.round((sub+ship)*100)/100;
+const qtyS=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100);
+// ---- first page header
+function head1(){pageBg();band(196.8);
+ const mh=91.2,mw=mh*840/980;if(mark)doc.addImage(mark,'PNG',MX*K,48*K,mw*K,mh*K);
+ const vx=MX+(mark?mw+16:0),rW=Math.max(W('INVOICE',10,{cs:.24}),W(NUM,40,{f:'times'}),W('Account '+ACC+'  Quote '+QNO,12)),vmax=Math.max(140,R-vx-Math.min(rW,330)-28);
+ const vs=fitS(V,30,vmax,{f:'times'});T(clip(V,vs,vmax,{f:'times'}),vx,48+(mh-62)/2+2,vs,{f:'times',c:CREAM,L:vs*1.05});
+ T('Invoice',vx,48+(mh-62)/2+2+vs*1.05+7,10,{c:mix('#790B13',CREAM,.72),cs:.22,L:13,up:1});
+ T('INVOICE',R,48,10,{a:'r',c:mix('#790B13',CREAM,.75),cs:.24,L:13});
+ const ns=fitS(NUM||'-',40,330,{f:'times'});T(NUM||'-',R,48+13+4,ns,{a:'r',f:'times',c:CREAM,L:ns*1.1});
+ let ax=R;[QNO?['Quote',QNO]:null,ACC?['Account',ACC]:null].filter(Boolean).forEach(p=>{const w1=W(p[1],11.5,{b:1}),w0=W(p[0]+' ',11.5);T(p[1],ax,48+13+4+ns*1.1+8,11.5,{a:'r',b:1,c:CREAM,L:15});T(p[0],ax-w1-4,48+13+4+ns*1.1+8,11.5,{a:'r',c:mix('#790B13',CREAM,.75),L:15});ax-=w1+w0+22})}
+function headN(){pageBg();band(76);T(V,MX,22,20,{f:'times',c:CREAM,L:24});T('Invoice '+NUM+' (continued)',R,26,11,{a:'r',c:mix('#790B13',CREAM,.85),L:14})}
+// ---- parties
+function party(lbl,p,x,y,w,mail){let yy=y;T(lbl,x,yy,9.5,{b:1,c:RED,cs:.2,L:12,up:1});yy+=12+8;
+ const nm=wrap(p.name,w,14,{b:1});nm.slice(0,2).forEach(l=>{T(l,x,yy,14,{b:1,L:18.2});yy+=18.2});yy+=3;
+ const ls=[];if(cl(p.attn))ls.push('Attn: '+cl(p.attn));String(p.addr||'').split(/\n/).forEach(a=>wrap(a,w,12).forEach(z=>ls.push(z)));if(cl(p.phone))ls.push(cl(p.phone));if(mail&&cl(p.email))wrap(p.email,w,12).forEach(z=>ls.push(z));
+ ls.slice(0,9).forEach(l=>{T(l,x,yy,12,{c:SOFT,L:18.6});yy+=18.6});return yy-y}
+head1();let y0=196.8+40.3;const cw=199.2,x2=MX+cw+28.8,x3=x2+cw+28.8,cardW=R-x3;
+const h1=party('Bill to',d.bill||{},MX,y0,cw,true),h2=party('Ship to',d.ship||{},x2,y0,cw,false);
+// date card
+const rows=[['Date',fd(d.date)],['Payment terms',cl(d.terms)||'-'],['Due date',fd(d.due)||'-']];const rowH=22,cardH=14+rows.length*rowH+8+10+29+14;
+box(x3,y0,cardW,cardH,10,CREAM,SAND);let cy=y0+14;
+rows.forEach(r=>{T(r[0],x3+16,cy+4,12,{c:MUTE,L:14});const vs=fitS(r[1],12,cardW-32-W(r[0],12)-10);T(clip(r[1],vs,cardW-32-W(r[0],12)-10),R-16,cy+4,vs,{a:'r',c:SOFT,L:14});cy+=rowH});
+cy+=8;stroke(SAND);doc.setLineWidth(1*K);doc.line((x3+16)*K,cy*K,(R-16)*K,cy*K);cy+=10;
+T('Balance due',x3+16,cy+8,10,{b:1,c:RED,cs:.18,L:12,up:1});const bs=fitS(money(tot),25,cardW-32-W('Balance due',10,{b:1,cs:.18,up:1})-8,{f:'times'});T(money(tot),R-16,cy,bs,{a:'r',f:'times',c:RED,L:29});
+let y=y0+Math.max(h1,h2,cardH)+36.5;
+// ---- pay block (measured first so the table knows how much room is left)
+const meth=d.method==='zelle'?['zelle']:d.method==='both'?['wire','zelle']:['wire'];
+const WR=[['Bank name',d.wire&&d.wire.bank],['Account name',d.wire&&d.wire.name],['Account number',d.wire&&d.wire.acct],['Routing number (ABA)',d.wire&&d.wire.routing],['SWIFT code',d.wire&&d.wire.swift]].filter(r=>cl(r[1]));
+const ZR=[['Zelle email or phone',d.zelle&&d.zelle.contact],['Name on Zelle',d.zelle&&d.zelle.name]].filter(r=>cl(r[1]));
+const PL=380,PR=R-MX-PL-28.8;const payBlocks=meth.map(m=>({m,t:m==='wire'?'Wire transfer':'Zelle',rows:m==='wire'?WR:ZR}));
+const noteL=wrap('Please include invoice # '+NUM+' with your payment.',PL-32,12);
+let payH=14+14+10;payBlocks.forEach((b,i)=>{payH+=26+8+(b.rows.length?b.rows.length*19:19)+(i<payBlocks.length-1?10:0)});payH+=8+noteL.length*18.6+14;
+const PAYB=PH-100.8,payTop=PAYB-payH;
+function pay(){const top=PAYB-payH;box(MX,top,PL,payH,10,CREAM,SAND);box(MX+PL+28.8,top,PR,payH,10,CREAM,SAND);
+ let py=top+14;T('Pay here',MX+16,py,9.5,{b:1,c:RED,cs:.2,L:12,up:1});T('Amount due '+money(tot),MX+PL-16,py-2,13,{a:'r',b:1,c:INK,L:16});py+=14+10;
+ payBlocks.forEach((b,i)=>{const pw=W(b.t,11,{b:1,cs:.12,up:1})+28;box(MX+16,py,pw,26,13,RED);T(b.t.toUpperCase(),MX+16+14,py+6,11,{b:1,c:CREAM,cs:.12,L:14});py+=26+8;
+  if(!b.rows.length){T('Details to follow. Reply to this email for payment details.',MX+16,py,12,{c:MUTE,L:19});py+=19}
+  b.rows.forEach(r=>{T(r[0],MX+16,py,11.5,{c:MUTE,L:19});const vv=clip(r[1],12.5,PL-32-132,{b:1});T(vv,MX+16+132,py,12.5,{b:1,c:INK,L:19});py+=19});
+  if(i<payBlocks.length-1)py+=10});
+ py+=8;noteL.forEach(l=>{T(l,MX+16,py,12,{c:SOFT,L:18.6});py+=18.6});
+ const qx=MX+PL+28.8+16,qw=PR-32;let qy=top+14;T('Questions about this invoice?'.toUpperCase(),qx,qy,fitS('QUESTIONS ABOUT THIS INVOICE?',9.5,qw,{b:1,cs:.12}),{b:1,c:RED,cs:.12,L:12});qy+=12+8;
+ wrap('Reply to the email this invoice came with'+(QNO?' and quote # '+QNO:'')+'.',qw,12).forEach(l=>{T(l,qx,qy,12,{c:SOFT,L:19.2});qy+=19.2})}
+// ---- table
+function thead(yy){box(MX,yy,CW,33,8,RED);const ty=yy+(33-12)/2;T('Item',MX+14,ty,9.5,{b:1,c:CREAM,cs:.18,L:12,up:1});T('Quantity',MX+464.5-14,ty,9.5,{a:'r',b:1,c:CREAM,cs:.18,L:12,up:1});T('Rate',MX+574.5-14,ty,9.5,{a:'r',b:1,c:CREAM,cs:.18,L:12,up:1});T('Amount',R-14,ty,9.5,{a:'r',b:1,c:CREAM,cs:.18,L:12,up:1});return yy+33}
+y=thead(y);
+const avail=payTop-24-y-110;let pad=15;const need=items.length*(pad*2+16);if(need>avail)pad=Math.max(7,Math.floor((avail/Math.max(1,items.length)-16)/2));
+const LIM=PH-59.5-30;
+items.forEach(it=>{const dl=wrap(it.desc,336,12.5,{b:1}).slice(0,4),rh=pad*2+dl.length*16;
+ if(y+rh>LIM-20){foot();doc.addPage();headN();y=thead(100)}
+ dl.forEach((l,i)=>T(l,MX+14,y+pad+i*16,12.5,{b:1,L:16}));
+ T(qtyS(it.qty),MX+464.5-14,y+pad,12.5,{a:'r',c:SOFT,L:16});T(money(it.rate),MX+574.5-14,y+pad,12.5,{a:'r',c:SOFT,L:16});T(money(it.amt),R-14,y+pad,12.5,{a:'r',c:SOFT,L:16});
+ y+=rh;stroke(LINE);doc.setLineWidth(1*K);doc.line(MX*K,y*K,R*K,y*K)});
+// totals
+const totH=21+26.4*2+6+2+10+27;if(y+totH>payTop-20){foot();doc.addPage();headN();y=100}
+const tx=R-297.6;y+=21;
+T('Subtotal',tx+2,y+6,12.5,{c:MUTE,L:14.4});T(money(sub),R-2,y+6,12.5,{a:'r',c:SOFT,L:14.4});y+=26.4;
+T('Shipping',tx+2,y+6,12.5,{c:MUTE,L:14.4});T(money(ship),R-2,y+6,12.5,{a:'r',c:SOFT,L:14.4});y+=26.4;
+y+=6;rect(tx,y,297.6,2,RED);y+=2+10;T('Total',tx+2,y+8,10,{b:1,c:RED,cs:.2,L:12,up:1});T(money(tot),R-2,y,22,{a:'r',f:'times',c:INK,L:27});
+pay();foot();
+return doc}
+
+async function invMake(d){const [JP,mk]=await Promise.all([invLib(),invMark()]),doc=invPdf(JP,d,mk);return new File([doc.output('blob')],'Invoice-'+String(d.number).replace(/[^\w.-]+/g,'_').slice(0,40)+'.pdf',{type:'application/pdf'})}
+function invErr(m){const e=document.getElementById('iv-err');if(e){e.textContent=m||'';e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'})}}
+function invBusy(on,btn,txt){const I=A.inv;if(I)I.busy=on;document.querySelectorAll('#qdoc-root .iv .qd-btns .rq-btn').forEach(x=>{x.disabled=on});if(btn){if(on){btn.dataset.t0=btn.textContent;btn.textContent=txt||'Working...'}else if(btn.dataset.t0)btn.textContent=btn.dataset.t0}}
+async function invRun(btn,mode){const I=A.inv;if(!I||I.busy)return;invErr('');const c=invCollect();if(c.err){invErr(c.err);return}
+ const w=mode==='prev'?window.open('','_blank'):null;invBusy(true,btn,mode==='save'?'Creating...':'Building...');
+ let file;try{file=await invMake(c.d)}catch(e){invBusy(false,btn);if(w)w.close();invErr('Could not build the PDF. Check your connection and try again.');return}
+ if(mode==='prev'){const u=URL.createObjectURL(file);if(w)w.location.href=u;else location.href=u;setTimeout(()=>URL.revokeObjectURL(u),120000);invBusy(false,btn);return}
+ if(mode==='dl'){const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=file.name;l.rel='noopener';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);invBusy(false,btn);return}
+ const q=qFind(I.id);if(!q||!SESS){invBusy(false,btn);return}if(!q.user_id){invBusy(false,btn);invErr('This quote has no retailer account to attach an invoice to.');return}
+ try{const old=invOf(q.payload),path=await B.uploadInvoice(q.user_id,q.id,file),pl=Object.assign({},q.payload||{});
+  pl.invoice={path,name:file.name,size:file.size,uploaded_at:new Date().toISOString(),uploaded_by:SESS.user.email,number:c.d.number};pl.invoice_data=c.d;delete pl.invoice_emailed_at;delete pl.invoice_emailed_by;
+  await B.updateQuote(q.id,pl,+q.total_boxes||0);q.payload=pl;if(old&&old.path!==path)B.removeInvoice(old.path);admPaintQ(MAIN(),true);qDrawerPaint();docDlgClose();toast('Invoice '+c.d.number+' created and attached. Open the Invoice tab to email it to the retailer.')}
+ catch(e){invBusy(false,btn);invErr(e&&e.code==='storage'&&(e.status===400||e.status===403||e.status===404)?'Upload not allowed yet. Run docs/supabase_invoices.sql in Supabase.':e&&(e.status===403||e.code==='42501')?'Not allowed. Sign in again as an admin.':'Could not save the invoice. Please try again.')}}
+function invRepaint(focusSel){const root=document.getElementById('qdoc-root'),sc=root&&root.querySelector('.qdoc-b'),top=sc?sc.scrollTop:0;docDlgPaint();const s2=document.querySelector('#qdoc-root .qdoc-b');if(s2)s2.scrollTop=top;if(focusSel){const el=document.querySelector(focusSel);if(el)el.focus()}}
+document.addEventListener('input',e=>{const t=e.target,p=t&&t.dataset&&t.dataset.iv;if(!p||!A.inv)return;A.inv.dirty=true;invErr('');invSet(p,t.value);
+ if(p==='date'&&A.inv.dueAuto){A.inv.f.due=t.value;const du=document.querySelector('#qdoc-root [data-iv="due"]');if(du)du.value=t.value}if(p==='due')A.inv.dueAuto=false;
+ if(/^items\.\d+\.(qty|rate)$/.test(p)||p==='shipping')invTotPaint()});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!A.inv)return;if(t.dataset&&t.dataset.ivm){A.inv.f.method=t.dataset.ivm;A.inv.dirty=true;invRepaint()}else if(t.dataset&&t.dataset.ivck==='same'){A.inv.f.same=!!t.checked;A.inv.dirty=true;invRepaint()}});
 function qFirst(r){return String(r.name||'').trim().split(/\s+/)[0]||'there'}
 function qTrkDraft(r){const t=r.trk;return{subject:'Your tracking number - '+r.ref,body:['Hi '+qFirst(r)+',','','Good news - your order '+r.ref+(r.shop?' ('+r.shop+')':'')+' has shipped and is on its way to you.','','Tracking number: '+t.n,'Carrier: '+t.name,'','Tracking updates can take a few hours to appear after the label is created. If anything does not look right, just reply to this email or message us on WhatsApp.','','Thank you,','Red Apple Distribution Sales'].join('\n')}}
 function qInvDraft(r){return{subject:'Your invoice - '+r.ref,body:['Hi '+qFirst(r)+',','','Thank you for your payment. Your invoice'+(r.inv&&r.inv.num?' '+r.inv.num:'')+' for order '+r.ref+(r.shop?' ('+r.shop+')':'')+' is ready.','','You can download it from your account on our website. If you need it in a different format or have any questions, just reply to this email.','','Thank you,','Red Apple Distribution Sales'].join('\n')}}
@@ -941,10 +1100,14 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  else if(k==='qview'){A.qSel=a.dataset.id;A.qEdit=null;A.qTab='';A.qCancel='';admPaintQ(pg);qDrawerPaint()}
  else if(k==='qclose')qClose();
  else if(k==='qtab'){A.qTab=['confirm','received','tracking','invoice','cancel'].indexOf(a.dataset.t)>-1?a.dataset.t:'';qDrawerPaint()}
- else if(k==='invedit'){A.qSel=a.dataset.id;A.qEdit=null;A.qTab='';A.qCancel='';admPaintQ(pg);qDrawerPaint();setTimeout(()=>{const s=document.getElementById('qd-inv');if(s)s.scrollIntoView({block:'center'})},60)}
+ else if(k==='inv-open')invOpen(a.dataset.id);
+ else if(k==='iv-add'){if(A.inv&&A.inv.f.items.length<12){A.inv.f.items.push({desc:'Glass',qty:'',rate:''});A.inv.dirty=true;invRepaint('#qdoc-root [data-iv="items.'+(A.inv.f.items.length-1)+'.qty"]')}}
+ else if(k==='iv-del'){if(A.inv&&A.inv.f.items.length>1){A.inv.f.items.splice(+a.dataset.i,1);A.inv.dirty=true;invRepaint()}}
+ else if(k==='iv-prev')invRun(a,'prev');else if(k==='iv-dl')invRun(a,'dl');else if(k==='iv-save')invRun(a,'save');
+ else if(k==='invedit'||k==='iv-up'){const iid=k==='iv-up'?(A.inv&&A.inv.id):a.dataset.id;if(k==='iv-up')docDlgClose();a.dataset.id=iid||'';A.qSel=a.dataset.id;A.qEdit=null;A.qTab='';A.qCancel='';admPaintQ(pg);qDrawerPaint();setTimeout(()=>{const s=document.getElementById('qd-inv');if(s)s.scrollIntoView({block:'center'})},60)}
  else if(k==='inv-pick'){const f=document.getElementById('qi-f');if(f)f.click()}
  else if(k==='qdoc-open')docDlgOpen(a.dataset.id,a.dataset.k);
- else if(k==='qdoc-close'){const t=e.target;if(t.classList.contains('qdoc-bg')||(a===t.closest('[data-nq]')&&a.classList.contains('ib')))docDlgClose()}
+ else if(k==='qdoc-close'){const t=e.target,iv=A.docDlg&&A.docDlg.k==='inv';if((t.classList.contains('qdoc-bg')&&!iv)||(a===t.closest('[data-nq]')&&(a.classList.contains('ib')||a.dataset.cancel)))docDlgClose()}
  else if(k==='pay-pick'){const f=document.getElementById('qp-f');if(f)f.click()}
  else if(k==='lic-pick'){const f=document.getElementById('ql-f');if(f)f.click()}
  else if(k==='lic-clear')docClear(a.dataset.id,'lic',a.dataset.path,a);

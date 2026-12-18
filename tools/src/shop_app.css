@@ -1073,3 +1073,28 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 }
 [data-page=admin] .adm-q2 .qt-act .ib-sp{display:inline-block;vertical-align:middle;width:var(--ib,40px);height:1px}
 [data-page=admin] .adm-q2 .qt-act .ib-sp{visibility:hidden;pointer-events:none;width:var(--ib)!important}
+/* invoice maker dialog (Admin > Quotes > Invoice column) */
+.qdoc.qinv{width:min(840px,100%)}
+.iv{display:grid;gap:22px}
+.iv h4{margin:0 0 12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;opacity:.85}
+.iv h5{margin:0 0 10px;font-size:14px;font-weight:500}
+.iv-cur{margin:0;padding:10px 14px;border:1px solid rgba(255,240,220,.28);border-radius:10px;font-size:14px;background:rgba(255,240,220,.07)}
+.iv-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.iv-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.iv-f{display:flex;flex-direction:column;gap:6px;min-width:0}.iv-f span{font-size:12px;opacity:.78;letter-spacing:.04em}
+.iv-f.w2{grid-column:span 2}.iv-f.w3{grid-column:1/-1}
+.iv-f input.rq-in,.iv-f select.rq-in{height:44px}.iv-f textarea.rq-in{min-height:84px;resize:vertical;line-height:1.4;padding-top:10px}
+.iv-ck{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px}.iv-ck input{width:18px;height:18px;accent-color:#E3CFB0}
+.iv-its{display:grid;gap:10px}
+.iv-it{display:grid;grid-template-columns:minmax(0,1fr) 88px 112px 104px 44px;gap:10px;align-items:end}
+.iv-am{display:flex;flex-direction:column;gap:6px;min-width:0}.iv-am span{font-size:12px;opacity:.78;min-height:14px}.iv-am b{height:44px;display:flex;align-items:center;justify-content:flex-end;font-weight:500;font-variant-numeric:tabular-nums}
+.iv-it .iv-x{align-self:end;margin-bottom:0}
+.iv-bar{display:flex;gap:14px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-top:12px}.iv-bar .iv-sh{width:160px}
+.iv-tot{display:flex;gap:22px;justify-content:flex-end;flex-wrap:wrap;margin:12px 0 4px;font-size:14px}.iv-tot b{font-weight:600;font-variant-numeric:tabular-nums}.iv-tot .t{font-size:16px}
+.iv-seg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.iv-seg label{cursor:pointer}.iv-seg input{position:absolute;opacity:0;pointer-events:none}
+.iv-seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(255,240,220,.35);border-radius:99px;font-size:14px;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.iv-seg input:checked+span{background:#FFF0DC;color:#6d0b13;border-color:#FFF0DC;font-weight:600}.iv-seg input:focus-visible+span{outline:2px solid #FFF0DC;outline-offset:3px}
+.iv-pb{padding:14px 16px;border:1px solid rgba(255,240,220,.22);border-radius:12px;margin-bottom:12px;background:rgba(255,240,220,.05)}
+.iv-err{margin:0;padding:10px 14px;border-radius:10px;background:#FFF0DC;color:#6d0b13;font-weight:600;font-size:14px}
+.qdoc.qinv .qd-btns .rq-btn{min-height:46px}
+@media(max-width:640px){.iv-g,.iv-g2{grid-template-columns:1fr}.iv-f.w2{grid-column:auto}.iv-it{grid-template-columns:minmax(0,1fr) 76px 96px 40px;}.iv-it .iv-am{display:none}.iv-bar .iv-sh{width:100%}}
+@media (prefers-reduced-motion:reduce){.iv-seg span{transition:none}}

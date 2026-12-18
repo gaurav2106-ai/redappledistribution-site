@@ -610,7 +610,7 @@ async function docUp(id,kind,files,inp){const q=qFind(id);if(!q||!SESS){return}
   if(!done.length){inp.value='';return}
   const pl=Object.assign({},q.payload||{}),old=payOf(pl);
   if(pay)pl.payment_proof=done[0];else if(lic)pl.license_files=(Array.isArray(pl.license_files)?pl.license_files:[]).concat(done);else pl.delivery_photos=(Array.isArray(pl.delivery_photos)?pl.delivery_photos:[]).concat(done);
-  await B.updateQuote(q.id,pl,+q.total_boxes||0);q.payload=pl;if(pay&&old&&old.path!==done[0].path)B.removeDoc(old.path);inp.value='';admPaintQ(MAIN(),true);qDrawerPaint();docDlgPaint();toast(pay?'Proof of payment saved':lic?'License file saved':done.length+(done.length===1?' photo saved':' photos saved'))}
+  await B.updateQuote(q.id,pl,+q.total_boxes||0);q.payload=pl;if(pay&&old&&old.path!==done[0].path)B.removeDoc(old.path);inp.value='';admPaintQ(MAIN(),true);qDrawerPaint();docDlgClose();toast(pay?'Proof of payment saved':lic?'License file saved':done.length+(done.length===1?' photo saved':' photos saved'))}
  catch(e){inp.value='';done.forEach(d=>B.removeDoc(d.path));toast(e&&e.code==='storage'&&(e.status===400||e.status===403||e.status===404)?'Upload not allowed yet. Run docs/supabase_quote_docs.sql in Supabase.':e&&(e.status===403||e.code==='42501')?'Not allowed. Sign in again as staff.':'Could not upload. Please try again.')}}
 async function docClear(id,kind,path,btn){const q=qFind(id);if(!q||!SESS)return;
  if(!btn.dataset.sure){btn.dataset.sure='1';const t0=btn.textContent;btn.textContent='Click again to remove';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=t0}},3500);return}
@@ -620,7 +620,7 @@ async function docClear(id,kind,path,btn){const q=qFind(id);if(!q||!SESS)return;
 async function licSave(id,btn){const q=qFind(id);if(!q||!SESS)return;const g=k=>{const e=document.getElementById('ql-'+k);return e?String(e.value||'').trim().slice(0,40):''};
  const l={};DOCLIC.forEach(x=>{const v=g(x[0]);if(v)l[x[0]]=v});const ex=g('expiry');if(ex&&/^\d{4}-\d{2}-\d{2}$/.test(ex))l.expiry=ex;
  const pl=Object.assign({},q.payload||{});if(Object.keys(l).length){l.updated_at=new Date().toISOString();l.updated_by=SESS.user.email;pl.license=l}else delete pl.license;
- btn.disabled=true;try{await B.updateQuote(q.id,pl,+q.total_boxes||0);q.payload=pl;admPaintQ(MAIN(),true);qDrawerPaint();docDlgPaint();toast(pl.license?'IDs saved':'IDs cleared')}catch(e){btn.disabled=false;toast('Could not save. Please try again.')}}
+ btn.disabled=true;try{await B.updateQuote(q.id,pl,+q.total_boxes||0);q.payload=pl;admPaintQ(MAIN(),true);qDrawerPaint();docDlgClose();toast(pl.license?'IDs saved':'IDs cleared')}catch(e){btn.disabled=false;toast('Could not save. Please try again.')}}
 // Table cells open a small editor for one document kind (pay, del, lic) on one quote.
 const DOCT={pay:'Proof of payment',del:'Proof of delivery',lic:'License and IDs'};
 function docDlgPaint(){let root=document.getElementById('qdoc-root');const d=A.docDlg,r=d&&qRows().find(x=>x.id===d.id);

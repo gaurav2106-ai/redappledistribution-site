@@ -942,7 +942,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  else if(k==='invedit'){A.qSel=a.dataset.id;A.qEdit=null;A.qTab='';A.qCancel='';admPaintQ(pg);qDrawerPaint();setTimeout(()=>{const s=document.getElementById('qd-inv');if(s)s.scrollIntoView({block:'center'})},60)}
  else if(k==='inv-pick'){const f=document.getElementById('qi-f');if(f)f.click()}
  else if(k==='qdoc-open')docDlgOpen(a.dataset.id,a.dataset.k);
- else if(k==='qdoc-close'){if(e.target.closest('[data-stop]')&&!e.target.closest('[data-nq=qdoc-close]'))return;docDlgClose()}
+ else if(k==='qdoc-close'){const t=e.target;if(t.classList.contains('qdoc-bg')||(a===t.closest('[data-nq]')&&a.classList.contains('ib')))docDlgClose()}
  else if(k==='pay-pick'){const f=document.getElementById('qp-f');if(f)f.click()}
  else if(k==='dv-pick'){const f=document.getElementById('qv-f');if(f)f.click()}
  else if(k==='doc-view')viewDoc(a.dataset.path,a);

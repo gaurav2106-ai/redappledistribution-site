@@ -1098,3 +1098,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 .qdoc.qinv .qd-btns .rq-btn{min-height:46px}
 @media(max-width:640px){.iv-g,.iv-g2{grid-template-columns:1fr}.iv-f.w2{grid-column:auto}.iv-it{grid-template-columns:minmax(0,1fr) 76px 96px 40px;}.iv-it .iv-am{display:none}.iv-bar .iv-sh{width:100%}}
 @media (prefers-reduced-motion:reduce){.iv-seg span{transition:none}}
+
+.nq-cm{display:grid;gap:8px;margin:2px 0 4px}.nq-cm label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(121,11,19,.25);border-radius:12px;cursor:pointer;font-size:14px;line-height:1.4}.nq-cm label:has(input:checked){border-color:#790B13;background:rgba(121,11,19,.07)}.nq-cm input{margin-top:3px}

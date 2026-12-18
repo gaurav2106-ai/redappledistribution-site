@@ -269,11 +269,8 @@ function invoiceHtml(body: string, title: string, pl: Record<string, unknown>, g
     + '<div style="width:56px;height:2px;background:#D9B26A;margin-top:18px;font-size:0;line-height:0">&nbsp;</div></td></tr>';
   const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px;background:#fff;border:1px solid #E3CFB0;border-top:3px solid #D9B26A;border-radius:6px 6px 14px 14px"><tr><td style="padding:10px 26px 6px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
-    + (num ? row('Invoice number', esc(num)) : '')
-    + row('Order', esc(ref || 'Your order'))
-    + (when ? row('Invoice date', esc(when)) : '')
-    + (amt ? row('Amount', amt) : '')
-    + row('Status', '<span style="color:#2E7D4F;font-weight:700">Payment received</span>', true)
+    + [num ? ['Invoice number', esc(num)] : null, ['Order', esc(ref || 'Your order')], when ? ['Invoice date', esc(when)] : null, amt ? ['Amount due', amt] : null]
+      .filter(Boolean).map((x, i, arr) => row(String(x![0]), String(x![1]), i === arr.length - 1)).join('')
     + '</table></td></tr></table>';
   const cta = guest
     ? '<p style="margin:0 0 20px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d"><b>Your invoice is attached to this email as a PDF.</b></p>'

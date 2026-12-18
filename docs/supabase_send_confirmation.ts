@@ -361,8 +361,8 @@ Deno.serve(async (req) => {
 
   // 3. find the customer's email in the database
   const table = kind === 'account' ? 'profiles' : gq ? 'guest_quotes' : 'quotes';
-  // non-owners never touch accounts or website/guest quotes
-  if (!isOwner && (kind === 'account' || gq)) return json({ error: 'permission denied' }, 403, allow);
+  // non-owners never touch accounts or the first-contact guest emails; for tracking/invoice/cancellation on a guest quote the database (RLS) only returns quotes assigned to them
+  if (!isOwner && (kind === 'account' || (gq && (kind === 'guest' || kind === 'received')))) return json({ error: 'permission denied' }, 403, allow);
   // owners read with full access; agents read with their own login, so the database only returns quotes they added
   const rows = await (isOwner
     ? db(table + '?id=eq.' + id + '&select=*')

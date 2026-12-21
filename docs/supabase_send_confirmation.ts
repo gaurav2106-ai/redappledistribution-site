@@ -324,6 +324,17 @@ function cancellationHtml(body: string, title: string, pl: Record<string, unknow
   return mailShell(trk ? title + ' - your order shipped, please do not accept the package.' : title + ' - not this time, but next time we have you covered.', hero, mailParas(body, /^(Order|Cancelled):/i) + card + ret + next + cta);
 }
 
+function stockHtml(body: string, title: string, pl: Record<string, unknown>) {
+  const ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
+  const names = Array.isArray(pl.stock_items) ? (pl.stock_items as unknown[]).map((n) => String(n)).filter(Boolean) : [];
+  const hero = '<tr><td align="center" style="background:#4E070C;padding:34px 32px 30px;border-bottom:6px solid #790B13">'
+    + '<p style="margin:0 0 10px;' + F + 'font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#D9B26A">Stock update' + (ref ? ' &nbsp;&middot;&nbsp; ' + esc(ref) : '') + '</p>'
+    + '<p style="margin:0;' + SERIF + 'font-size:28px;line-height:1.25;color:#FFF0DC;font-weight:700">Some items are not in stock right now</p></td></tr>';
+  const cta = '<p style="margin:6px 0 18px;font-size:16px;line-height:1.6;text-align:center;color:#2b0a0d"><b>Want a swap or a different product?</b> Reply to this email or message us and we will sort it out quickly.</p>'
+    + '<div style="text-align:center;margin:0 0 8px">' + pBtn('https://wa.me/15026163671', 'Message us on WhatsApp', true) + pBtn(SITE + '/shop/', 'Browse the catalog', false) + '</div>';
+  return mailShell(title + ' - some items are not in stock right now.', hero, mailParas(body, /^(Quote):/i) + cta);
+}
+
 async function db(path: string, init: RequestInit = {}) {
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   return fetch(Deno.env.get('SUPABASE_URL')! + '/rest/v1/' + path, { ...init, headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...(init.headers || {}) } });
@@ -354,10 +365,10 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: 'bad request' }, 400, allow); }
   const kind = String(b.kind || ''), id = String(b.id || '');
   // guest quote requests (no account) can also get tracking, invoice and cancellation emails: they live in guest_quotes
-  const gq = kind === 'guest' || kind === 'received' || (b.guest === true && ['tracking', 'invoice', 'cancellation'].includes(kind));
+  const gq = kind === 'guest' || kind === 'received' || (b.guest === true && ['tracking', 'invoice', 'cancellation', 'stock'].includes(kind));
   const subject = String(b.subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
   const body = String(b.body || '').replace(/\r\n/g, '\n').trim().slice(0, 6000);
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'received', 'account', 'tracking', 'invoice', 'cancellation'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['quote', 'guest', 'received', 'account', 'tracking', 'invoice', 'cancellation', 'stock'].includes(kind) || !subject || !body) return json({ error: 'bad request' }, 400, allow);
 
   // 3. find the customer's email in the database
   const table = kind === 'account' ? 'profiles' : gq ? 'guest_quotes' : 'quotes';
@@ -400,7 +411,7 @@ Deno.serve(async (req) => {
     if (Array.isArray(idx)) idx.forEach((n: unknown) => thumbs.add(Number(n)));
   }
   const plx = (rec.payload || {}) as Record<string, unknown>;
-  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'tracking' ? trackingHtml(body, subject, plx, gq) : kind === 'invoice' ? invoiceHtml(body, subject, plx, gq) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : kind === 'received' ? receivedHtml(body, subject, items, thumbs, plx) : orderHtml(body, subject, items, thumbs);
+  const html = kind === 'account' ? brandedHtml(body, subject) : kind === 'stock' ? stockHtml(body, subject, plx) : kind === 'tracking' ? trackingHtml(body, subject, plx, gq) : kind === 'invoice' ? invoiceHtml(body, subject, plx, gq) : kind === 'cancellation' ? cancellationHtml(body, subject, plx) : kind === 'received' ? receivedHtml(body, subject, items, thumbs, plx) : orderHtml(body, subject, items, thumbs);
   // guests have no account to download from, so their invoice PDF travels with the email
   let attachments: { filename: string; content: string }[] | undefined;
   if (kind === 'invoice' && gq) {
@@ -426,7 +437,7 @@ Deno.serve(async (req) => {
   // 5. remember that it was sent
   const at = new Date().toISOString();
   // tracking and invoice emails are remembered by the admin page on the quote itself (payload.tracking_emailed_at / invoice_emailed_at)
-  if (kind === 'tracking' || kind === 'invoice' || kind === 'cancellation') return json({ success: true, sent_at: at, to }, 200, allow);
+  if (kind === 'tracking' || kind === 'invoice' || kind === 'cancellation' || kind === 'stock') return json({ success: true, sent_at: at, to }, 200, allow);
   // the guest 'quote received' email is remembered inside the guest quote itself (payload.received_emailed_at)
   if (kind === 'received') {
     await db(table + '?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ payload: { ...plx, received_emailed_at: at, received_emailed_by: String(user.email || '') } }) }).catch(() => null);

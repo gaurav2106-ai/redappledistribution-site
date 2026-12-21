@@ -1106,3 +1106,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 [data-page=admin] .adm-q2 .c-ps{width:165px}.ps-b.ps-ok{color:#1f7a45}.ps-dlg{max-width:440px}.ps-now{margin:0 0 14px}#ps-root{position:fixed;inset:0;z-index:60}#ps-root[hidden]{display:none}
 
 .asn-tag{display:block;font-size:11px;opacity:.75;font-weight:400;margin-top:2px}.asn-box{margin:0 0 14px}.asn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.asn-row .rq-sel{min-width:160px;flex:1}
+
+.stk-f{border:1px solid var(--bd,#e3cfb0);border-radius:12px;padding:10px 14px;margin:0 0 14px}.stk-f legend{padding:0 6px;font-weight:600}.stk-i{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.stk-i em{font-style:normal;opacity:.7;margin-left:6px}

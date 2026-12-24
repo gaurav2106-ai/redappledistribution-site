@@ -1125,3 +1125,5 @@ fieldset.rq-bad{outline:1px solid #FFC4B8;outline-offset:6px;border-radius:8px}
 #cf-pop .cf-foot [data-cf-ok]{background:#790B13;color:#fff}#cf-pop .cf-foot button:focus-visible{outline:2px solid #2b0a0d;outline-offset:2px}
 #cf-pop .cf-foot button{background:transparent!important;color:#790B13!important;border:1px solid #790B13!important;box-shadow:none!important}#cf-pop .cf-foot [data-cf-ok]{background:#790B13!important;color:#fff!important}
 #cf-pop .cf-q::placeholder{color:#8a6a60;opacity:1}#cf-pop .cf-foot button::before,#cf-pop .cf-foot button::after{display:none!important}
+.rq-ship{border:0;padding:0;margin:0 0 14px;display:grid;gap:8px}.rq-ship legend{font-weight:600;margin-bottom:6px;padding:0}.rq-opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.rq-opt input{margin-top:4px}
+.rq-ship[hidden],[data-ship-new][hidden],[data-ship-shop-w][hidden]{display:none!important}

@@ -165,10 +165,11 @@ function orderHtml(body: string, title: string, items: Item[], thumbs: Set<numbe
 const CARRIERS: Record<string, { n: string; u: (n: string) => string }> = {
   fedex: { n: 'FedEx', u: (n) => 'https://www.fedex.com/fedextrack/?trknbr=' + encodeURIComponent(n) },
   ups: { n: 'UPS', u: (n) => 'https://www.ups.com/track?tracknum=' + encodeURIComponent(n) },
+  physical: { n: 'Physical delivery', u: () => '' },
 };
 function trackOf(pl: Record<string, unknown>) {
   const c = String(pl.tracking_carrier || '').toLowerCase(), n = String(pl.tracking_number || '').trim();
-  return CARRIERS[c] && n ? { name: CARRIERS[c].n, num: n, url: CARRIERS[c].u(n) } : null;
+  return CARRIERS[c] && n ? { name: CARRIERS[c].n, num: n, url: CARRIERS[c].u(n), phys: c === 'physical' } : null;
 }
 const pBtn = (href: string, label: string, solid: boolean) => '<a href="' + href + '" style="display:inline-block;margin:0 6px 10px;padding:' + (solid ? '14px 30px' : '12px 28px') + ';border-radius:999px;'
   + (solid ? 'background:#790B13;color:#FFF0DC;' : 'border:2px solid #790B13;color:#790B13;') + 'font-weight:700;font-size:16px;text-decoration:none;' + F + '">' + label + '</a>';
@@ -194,20 +195,20 @@ function trackingHtml(body: string, title: string, pl: Record<string, unknown>, 
   const t = trackOf(pl)!, ref = String(pl.ref || (title.match(/RA-[A-Z0-9-]+/i) || [''])[0]).toUpperCase();
   const hero = '<tr><td style="background:#4E070C;padding:14px 32px 30px;border-bottom:6px solid #790B13"><img src="' + SITE + '/shop/assets/tracking-banner.gif" width="576" alt="Your order is on its way" style="display:block;border:0;height:auto;max-width:100%;border-radius:12px"></td></tr>';
   const card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;background:#fff;border:1px solid #E3CFB0;border-radius:16px"><tr><td align="center" style="padding:24px 22px 16px">'
-    + kicker('Your tracking number' + (ref ? ' &nbsp;|&nbsp; <span style="white-space:nowrap">' + esc(ref) + '</span>' : ''))
-    + '<div style="margin:10px 0 4px;font-family:\'Courier New\',Courier,monospace;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:1px;color:#790B13;word-break:break-all">' + esc(t.num) + '</div>'
-    + '<div style="margin:0 0 18px;' + F + 'font-size:14px;color:#6b4a45">Shipped with ' + esc(t.name) + '</div>'
-    + pBtn(t.url, 'Track my order', true) + '</td></tr></table>';
+    + kicker((t.phys ? 'Delivery' : 'Your tracking number') + (ref ? ' &nbsp;|&nbsp; <span style="white-space:nowrap">' + esc(ref) + '</span>' : ''))
+    + '<div style="margin:10px 0 4px;font-family:\'Courier New\',Courier,monospace;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:1px;color:#790B13;word-break:break-all">' + esc(t.phys && t.num === 'Physical delivery' ? 'Delivered in person' : t.num) + '</div>'
+    + '<div style="margin:0 0 18px;' + F + 'font-size:14px;color:#6b4a45">' + (t.phys ? 'Our team will bring your order to you directly' : 'Shipped with ' + esc(t.name)) + '</div>'
+    + (t.phys ? '' : pBtn(t.url, 'Track my order', true)) + '</td></tr></table>';
   const steps = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#F6EAD6;border:1px solid #E3CFB0;border-radius:16px"><tr><td style="padding:22px 24px 6px">'
     + kicker('Where your order is') + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">'
     + stepRow('1', true, 'Order confirmed', 'We have your order and it has been packed.')
     + stepRow('2', true, 'Shipped', 'Your order has left our warehouse.')
-    + stepRow('3', false, 'In transit', 'Use your tracking number for live updates from ' + esc(t.name) + '.')
+    + stepRow('3', false, (t.phys ? 'On its way' : 'In transit'), t.phys ? 'Our team will deliver it to you in person.' : 'Use your tracking number for live updates from ' + esc(t.name) + '.')
     + stepRow('4', false, 'Delivered', 'Message us any time if something does not look right.')
     + '</table></td></tr></table>';
-  const more = guest ? '' : '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d">You can also see your tracking number any time in your account on our website.</p>'
+  const more = guest ? '' : '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;text-align:center;color:#2b0a0d">You can also see your delivery status any time in your account on our website.</p>'
     + '<div style="text-align:center;margin:0 0 8px">' + pBtn(SITE + '/shop/account/', 'Open my account', false) + pBtn('https://wa.me/15026163671', 'Message us', false) + '</div>';
-  return mailShell(title + ' - your tracking number is ready.', hero, mailParas(body, /^(Tracking number|Carrier|Track here):/i) + card + steps + more);
+  return mailShell(title + (t.phys ? ' - your order is on its way.' : ' - your tracking number is ready.'), hero, mailParas(body, /^(Tracking number|Carrier|Track here):/i) + card + steps + more);
 }
 
 // "Quote received" email for guest quote requests (kind 'received'): same layout as the automatic email sent by send-lead.

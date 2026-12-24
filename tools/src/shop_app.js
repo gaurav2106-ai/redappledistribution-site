@@ -1021,6 +1021,19 @@ function admPaintQ(pg,panel){$$('[data-adm-qbody]',pg).forEach(e=>{e.innerHTML=q
 async function admQLoad(){const pg=MAIN();A.qloading=true;A.qerr='';admPaintQ(pg);
  const [q,pr,gq]=await Promise.all([B.listAllQuotes().then(x=>({x}),e=>({e})),A.rows?Promise.resolve(A.rows):B.listProfiles().catch(()=>null),B.listGuestQuotes().catch(()=>null)]);
  if(pr)A.rows=pr;A.guests=gq||[];if(q.e){A.qerr=emsg(q.e,'admin');A.quotes=A.quotes||null}else A.quotes=q.x||[];A.qloading=false;if(A.tab==='quotes')admPaintQ(MAIN(),true)}
+// Keep the quotes list fresh: other agents and customers change quotes (tracking, payment, new quotes) while this page is open.
+let qSyncing=false,qSyncAt=0;
+async function admQSync(force){if(qSyncing||!SESS||state.page!=='admin'||A.tab!=='quotes'||A.qloading||!A.quotes)return;if(!force&&Date.now()-qSyncAt<20000)return;
+ if(A.qEdit||A.qCancel||A.inv||A.ps)return;
+ qSyncing=true;try{const [q,gq]=await Promise.all([B.listAllQuotes(),B.listGuestQuotes().catch(()=>null)]);qSyncAt=Date.now();
+  if(!SESS||A.tab!=='quotes'||A.qEdit||A.qCancel||A.inv||A.ps)return;
+  const a=document.activeElement,typing=a&&a.closest&&a.closest('.qd')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  const sig=JSON.stringify([q,gq&&gq.map(x=>[x.id,x.payload,x.replied_at,x.confirmed_at])]),old=A.qSig;A.qSig=sig;
+  A.quotes=q||A.quotes;if(gq)A.guests=gq;
+  if(old&&old===sig)return;if(typing)return;
+  admPaintQ(MAIN(),true);if(A.qSel)qDrawerPaint()}catch(e){}finally{qSyncing=false}}
+setInterval(()=>{if(!document.hidden)admQSync()},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)admQSync(true)});addEventListener('focus',()=>admQSync(true));
 async function qSend(id,btn){const r=qRows().find(x=>x.id===id);if(!r||!r.email||!SESS)return;const sj=(document.querySelector('[data-qc-s]')||{}).value||'',bd=(document.querySelector('[data-qc-b]')||{}).value||'';if(!sj.trim()||!bd.trim()){toast('Subject and message are required');return}btn.disabled=true;
  if(A.qTab==='received'&&r.guest){try{const u=await B.sendConfirmation('received',r.gid,sj,bd),rec=(A.guests||[]).find(x=>x.id===r.gid);if(rec)rec.payload=Object.assign({},rec.payload||{},{received_emailed_at:(u&&u.sent_at)||new Date().toISOString(),received_emailed_by:SESS.user.email});A.qTab='';admPaintQ(MAIN(),true);toast('Quote received email sent to '+r.email)}catch(e){btn.disabled=false;toast(e&&e.status===404?'Email sending is not set up yet.':e&&(e.status===403||e.status===401)?'Not allowed. Sign in again as an owner.':'Could not send. Nothing was sent, please try again.')}return}
  if(A.qTab==='stock')return qSendStock(r,sj,bd,btn);
@@ -1215,7 +1228,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  else if(k==='trk-save')trkSave(a.dataset.id,false,a);
  else if(k==='trk-clear')trkSave(a.dataset.id,true,a);
  else if(k==='qe-cancel'){A.qEdit=null;qDrawerPaint()}
- else if(k==='qview'){A.qSel=a.dataset.id;A.qEdit=null;A.qTab='';A.qCancel='';admPaintQ(pg);qDrawerPaint()}
+ else if(k==='qview'){A.qSel=a.dataset.id;A.qEdit=null;A.qTab='';A.qCancel='';admPaintQ(pg);qDrawerPaint();admQSync(true)}
  else if(k==='qclose')qClose();
  else if(k==='qtab'){A.qTab=['confirm','received','stock','tracking','invoice','cancel'].indexOf(a.dataset.t)>-1?a.dataset.t:'';qDrawerPaint()}
  else if(k==='inv-open')invOpen(a.dataset.id);

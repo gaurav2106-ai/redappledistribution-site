@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
   if (action === 'update') {
     const id = String(b.id || '');
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'bad request' }, 400, allow);
-    const rows = await db('profiles?id=eq.' + id + '&select=id,email,address,requirements,status').then((r) => r.json()).catch(() => null);
+    const rows = await db('profiles?id=eq.' + id + '&select=id,email,shop,address,requirements,status').then((r) => r.json()).catch(() => null);
     const rec = Array.isArray(rows) ? rows[0] : null;
     if (!rec) return json({ error: 'account not found' }, 404, allow);
     if (!mine(rec.requirements)) return json({ error: 'permission denied' }, 403, allow);
@@ -88,6 +88,8 @@ Deno.serve(async (req) => {
     if (Array.isArray(stf) && stf.length) return json({ error: 'permission denied' }, 403, allow);
 
     const newEmail = b.email == null ? '' : String(b.email).trim().toLowerCase();
+    const newShop = b.shop == null ? '' : String(b.shop).replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
+    if (b.shop != null && newShop.length < 2) return json({ error: 'invalid shop' }, 422, allow);
     const newAddr = b.address == null ? '' : String(b.address).trim().slice(0, 200);
     if (newEmail && !EMAIL_RE.test(newEmail)) return json({ error: 'invalid email' }, 422, allow);
     if (b.address != null && newAddr.length < 8) return json({ error: 'invalid address' }, 422, allow);
@@ -117,10 +119,11 @@ Deno.serve(async (req) => {
       }
     }
     if (b.address != null && newAddr !== String(rec.address || '')) patch.address = newAddr;
+    if (b.shop != null && newShop !== String(rec.shop || '')) patch.shop = newShop;
     if (!Object.keys(patch).length) return json({ success: true, unchanged: true }, 200, allow);
     const pr = await db('profiles?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
     if (!pr.ok) return json({ error: 'update failed' }, 502, allow);
-    return json({ success: true, email: patch.email || rec.email, address: patch.address || rec.address, emailChanged }, 200, allow);
+    return json({ success: true, email: patch.email || rec.email, address: patch.address || rec.address, shop: patch.shop || rec.shop, emailChanged }, 200, allow);
   }
 
   return json({ error: 'bad request' }, 400, allow);
